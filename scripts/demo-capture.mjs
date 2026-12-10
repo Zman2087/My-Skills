@@ -2,7 +2,7 @@
 // Capture a page for the examples gallery: viewport screenshots down the page plus a frame-perfect scroll film (MP4 + GIF).
 //
 //   node scripts/demo-capture.mjs <site-dir> <out-dir> [--page index.html] [--name desktop] [--width 1280] [--height 800]
-//        [--shots 6] [--video] [--gif] [--reduced-motion] [--seconds 14] [--fps 30] [--crf 18] [--path "0:0,4:0.2,..."] [--channel chrome]
+//        [--shots 6] [--video] [--gif] [--webp] [--speed 1.6] [--reduced-motion] [--seconds 14] [--fps 30] [--crf 18] [--path "0:0,4:0.2,..."] [--channel chrome]
 //
 // Serves <site-dir> itself (127.0.0.1, random port, root-locked). Needs Playwright: `npm i -g playwright`, or set
 // PLAYWRIGHT_MODULE to a playwright/index.mjs path. ffmpeg turns the recording into MP4/GIF.
@@ -63,7 +63,7 @@ const settle = async (p) => { await p.waitForLoadState("networkidle").catch(() =
 //    so scroll-linked scenes and smoothing play out as they would at a perfect frame rate. Frames pipe into ffmpeg.
 //    --path "t:frac,t:frac,..." sets the camera: at t seconds the page is scrolled to frac (0-1) of its height,
 //    joined by a smooth monotone curve (repeat a frac to hold). Default: one eased scroll over --seconds.
-if (flag("video") || flag("gif")) {
+if (flag("video") || flag("gif") || flag("webp")) {
   const FPS = +opt("fps", 30), DUR = SECONDS;
   const keys = (opt("path", "") || `0:0,${DUR}:1`).split(",").map((k) => k.split(":").map(Number)).sort((x, y) => x[0] - y[0]);
   // Monotone cubic (Fritsch-Carlson) through the keyframes: the camera only stops where a key repeats (a hold)
@@ -98,6 +98,17 @@ if (flag("video") || flag("gif")) {
     const gif = path.join(OUT, `${NAME}.gif`), gw = mobile ? 300 : 720;
     execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", mp4, "-vf", `fps=15,scale=${gw}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=sierra2_4a`, gif]);
     console.log("gif", path.relative(process.cwd(), gif));
+  }
+  if (flag("webp")) {
+    // README preview: full width, 15 fps, full colour. Every frame is a keyframe: partial lossy frames leave seams.
+    const webp = path.join(OUT, `${NAME}.webp`), ww = mobile ? 390 : 960, speed = Number(opt("speed", "1"));
+    const frames = fs.mkdtempSync(path.join(OUT, ".webp-"));
+    try {
+      execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", mp4, "-vf", `setpts=PTS/${speed},fps=15,scale=${ww}:-2:flags=lanczos`, path.join(frames, "%05d.png")]);
+      const pngs = fs.readdirSync(frames).sort().map((f) => path.join(frames, f));
+      execFileSync("img2webp", ["-loop", "0", "-lossy", "-q", "60", "-m", "4", "-kmin", "0", "-kmax", "1", "-d", "67", ...pngs, "-o", webp], { stdio: "ignore" });
+      console.log("webp", path.relative(process.cwd(), webp));
+    } finally { fs.rmSync(frames, { recursive: true, force: true }); }
   }
 }
 await browser.close(); server.close();

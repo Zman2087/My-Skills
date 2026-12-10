@@ -14,20 +14,20 @@ Each video is 60 seconds: 15 seconds of the AI-generated page, the agent at work
 
 | `slop-fix`: a generated café page, edited | `website-build`: a pottery studio, built from a one-line brief |
 |---|---|
-| [![Before and after: the café page](examples/01-slop-fix/media/preview.gif)](examples/01-slop-fix/media/promo.mp4) | [![Before and after: the pottery studio](examples/02-scroll-craft-build/media/preview.gif)](examples/02-scroll-craft-build/media/promo.mp4) |
+| [![Before and after: the café page](examples/01-slop-fix/media/preview.webp)](examples/01-slop-fix/media/promo.mp4) | [![Before and after: the pottery studio](examples/02-scroll-craft-build/media/preview.webp)](examples/02-scroll-craft-build/media/promo.mp4) |
 | [▶ Watch the 60 s video](examples/01-slop-fix/media/promo.mp4) · slopscan 38 → 0 fails | [▶ Watch the 60 s video](examples/02-scroll-craft-build/media/promo.mp4) · slopscan 16 → 0 fails |
 
 The page footage is captured frame by frame by `scripts/demo-capture.mjs`, so every frame is sharp and the scroll is even. See [`examples/`](examples/) for the source, the plans, the lint results and the raw before and after films.
 
 ### A V12, from the road to the crankshaft (film, 3D, drag and click)
 
-[![A coupe on a mountain road, then its V12 coming apart](examples/04-exploded-engine/media/preview.gif)](examples/04-exploded-engine/media/v12-engine.mp4)
+[![A coupe on a mountain road, then its V12 coming apart](examples/04-exploded-engine/media/preview.webp)](examples/04-exploded-engine/media/v12-engine.mp4)
 
 `website-build` + `motion-dev` + `nano-banana`: built like a car commercial, from one round of intake questions. A drone shot of a coupe on a mountain pass plays (AI film of a fictional car), then your scroll drives it into the engine bay, where the filmed engine becomes a 3D V12 built in code and lifts out of the car. It comes apart slowly; drag it any way and click parts to see what they do. [How it's made](examples/04-exploded-engine/README.md).
 
 ### A travel brand site (recipe B)
 
-[![A small-group travel site: a layered hero with a trip finder, then a route map that draws as you scroll](examples/media/travel-site.gif)](examples/media/travel-site.mp4)
+[![A small-group travel site: a layered hero with a trip finder, then a route map that draws as you scroll](examples/media/travel-site.webp)](examples/media/travel-site.mp4)
 
 `website-build` recipe B, the service brand site: a layered hero that settles into a card with a trip finder, destination tiles, a route map that draws stop by stop while photo cards deal in, tour cards from one data file, and an enquiry. A fictional brand; images made with AI. [▶ Watch the 48 s scroll](examples/media/travel-site.mp4) · [the recipe](skills/website-build/references/recipes.md). The page's source isn't in this repo; the recipe is how to build one.
 
@@ -230,7 +230,7 @@ New pages: `website-build`. Existing pages: `slop-fix`.
 - **Made a skill somewhere else?** `scripts/capture.sh` pulls real (non-linked) skill folders from `~/.claude/skills` and `~/.agents/skills` into the repo and re-links them. Check the diff before committing: anything private belongs in an extras folder.
 - **Upstream updates** (hallmark, scroll-craft): `scripts/update-upstream.sh` shows changes, `--apply` pulls them and re-applies the house overrides in `patches/` (`scripts/apply-house.sh`). Pins live in `upstream.tsv`. Change house rules for an upstream skill in `patches/<skill>-house.md`, never in its SKILL.md.
 - **Before committing:** `node scripts/validate.mjs` checks frontmatter and scans for secrets.
-- **Examples:** `scripts/demo-capture.mjs <site> <out> --video --gif` records screenshots and a scroll video the same way every time.
+- **Examples:** `scripts/demo-capture.mjs <site> <out> --video --webp` records screenshots, a scroll video and a full-width README preview (animated WebP, 15 fps; needs `img2webp` from libwebp) the same way every time.
 
 ## Licence
 MIT for this repo's own files (`LICENSE`). Vendored skills keep their own licences: `skills/hallmark/LICENSE`, `skills/scroll-craft/LICENSE`, `skills/motion-dev/vendor/motion/LICENSE.md` (all MIT). Example photos are credited in each example's `CREDITS.md`.

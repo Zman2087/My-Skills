@@ -21,7 +21,7 @@ To run one locally, serve the folder (`npx serve examples/01-slop-fix/after`) an
 
 ![The roast scene: a clock at 5:36 and the roast stages lighting up](01-slop-fix/media/after-desktop-03.webp)
 
-[![Before and after, from the promo video](01-slop-fix/media/preview.gif)](01-slop-fix/media/promo.mp4)
+[![Before and after, from the promo video](01-slop-fix/media/preview.webp)](01-slop-fix/media/promo.mp4)
 
 Videos: [60 s promo with music](01-slop-fix/media/promo.mp4) · [before, 15 s](01-slop-fix/media/before-desktop.mp4) · [after, 15 s](01-slop-fix/media/after-desktop.mp4) · [after on a phone](01-slop-fix/media/after-mobile.mp4). The plan is in [EDIT-PLAN.md](01-slop-fix/EDIT-PLAN.md) and the results in [RESULTS.md](01-slop-fix/RESULTS.md).
 
@@ -35,7 +35,7 @@ Videos: [60 s promo with music](01-slop-fix/media/promo.mp4) · [before, 15 s](0
 
 ![The kiln act at 480 °C](02-scroll-craft-build/media/desktop-04.webp)
 
-[![Before and after, from the promo video](02-scroll-craft-build/media/preview.gif)](02-scroll-craft-build/media/promo.mp4)
+[![Before and after, from the promo video](02-scroll-craft-build/media/preview.webp)](02-scroll-craft-build/media/promo.mp4)
 
 | Check | Result |
 |---|---|
@@ -63,7 +63,7 @@ Made like a car commercial: AI film of a fictional coupe on a mountain pass driv
 filmed engine becomes a running 3D V12 built in code and lifts out of the car. It comes apart slowly; drag it any way
 and click parts to learn what they do. See [04-exploded-engine](04-exploded-engine/README.md).
 
-[![The V12 pulling apart and going back together](04-exploded-engine/media/preview.gif)](04-exploded-engine/media/v12-engine.mp4)
+[![The V12 pulling apart and going back together](04-exploded-engine/media/preview.webp)](04-exploded-engine/media/v12-engine.mp4)
 
 | Check | Result |
 |---|---|
