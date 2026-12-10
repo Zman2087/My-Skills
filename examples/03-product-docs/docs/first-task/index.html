@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Write, find and change notes · Notes docs</title>
+<meta name="description" content="Create, list, read, update and delete notes, from the API or the command line.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="stylesheet" href="../assets/theme.css">
+<link rel="alternate" type="text/markdown" href="../first-task.md" title="This page as Markdown">
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/docs.js" defer></script>
+</head>
+<body data-root="../" data-md="../first-task.md">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false"><span class="sr">Menu</span><span class="bars" aria-hidden="true"></span></button>
+    <a class="brand" href="../"><span>Notes</span><span class="badge">Docs</span></a>
+    <button class="search-btn" type="button" aria-haspopup="dialog"><span class="search-icon" aria-hidden="true"></span><span class="search-label">Search docs…</span><kbd>⌘K</kbd></button>
+    <nav class="top-links" aria-label="Site"><a href="https://github.com/Zman2087/My-Skills" rel="noopener">GitHub</a></nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Docs"><nav><div class="nav-group"><p class="nav-title">Start here</p><ul><li><a href="../">Notes</a></li><li><a href="../quickstart/">Quickstart</a></li><li><a href="../how-it-works/">How it works</a></li></ul></div><div class="nav-group"><p class="nav-title">Guides</p><ul><li><a href="../first-task/" aria-current="page">Write, find and change notes</a></li></ul></div><div class="nav-group"><p class="nav-title">Connect</p><ul><li><a href="../api/">Use the API</a></li><li><a href="../api-reference/">API reference</a></li><li><a href="../connect-assistant/">Connect your AI assistant</a></li><li><a href="../mcp-tools/">MCP tools reference</a></li><li><a href="../cli/">CLI reference</a></li></ul></div><div class="nav-group"><p class="nav-title">Run it</p><ul><li><a href="../self-hosting/">Self-hosting</a></li><li><a href="../configuration/">Configuration</a></li></ul></div><div class="nav-group"><p class="nav-title">Help</p><ul><li><a href="../troubleshooting/">Troubleshooting</a></li><li><a href="../faq/">FAQ</a></li><li><a href="../changelog/">Changelog</a></li></ul></div></nav></aside>
+  <main id="main" class="content">
+    <article>
+      <header class="page-head">
+        <div class="eyebrow-row"><p class="eyebrow">Guides</p><div class="page-actions"><button class="copy-page" type="button">Copy page</button><a class="view-md" href="../first-task.md">View as Markdown</a></div></div>
+        <h1>Write, find and change notes</h1>
+        <p class="lede">Create, list, read, update and delete notes, from the API or the command line.</p>
+      </header>
+      <div class="prose">
+<div class="tabs">
+<div class="tab-list" role="tablist"><button type="button" role="tab" id="tab-1-0" aria-controls="panel-1-0" aria-selected="true" tabindex="0" data-tab="Command line">Command line</button><button type="button" role="tab" id="tab-1-1" aria-controls="panel-1-1" aria-selected="false" tabindex="-1" data-tab="API">API</button></div>
+<div class="tab-panel" role="tabpanel" id="panel-1-0" aria-labelledby="tab-1-0" data-tab="Command line"><p class="tab-name">Command line</p><div class="code" data-lang="bash"><pre><code>notes-cli create --title &quot;Groceries&quot; --body &quot;Milk, eggs, bread&quot;
+notes-cli list
+notes-cli get &lt;id&gt;
+notes-cli update &lt;id&gt; --title &quot;Shopping&quot;
+notes-cli delete &lt;id&gt; --yes</code></pre></div></div>
+<div class="tab-panel" role="tabpanel" id="panel-1-1" aria-labelledby="tab-1-1" data-tab="API"><p class="tab-name">API</p><div class="code" data-lang="bash"><pre><code>curl -sS -X POST http://localhost:8080/v1/notes -H 'Content-Type: application/json' -d '{&quot;title&quot;:&quot;Groceries&quot;,&quot;body&quot;:&quot;Milk&quot;}'
+curl -sS 'http://localhost:8080/v1/notes?limit=20'
+curl -sS -X PATCH http://localhost:8080/v1/notes/&lt;id&gt; -H 'Content-Type: application/json' -d '{&quot;title&quot;:&quot;Shopping&quot;}'
+curl -sS -X DELETE http://localhost:8080/v1/notes/&lt;id&gt;</code></pre></div></div>
+</div>
+<h2 id="reading-every-page"><a class="anchor" href="#reading-every-page" aria-hidden="true" tabindex="-1">#</a>Reading every page</h2>
+<p>Lists come newest first, one page at a time. When <code>next_cursor</code> is not <code>null</code>, pass it back as <code>cursor</code> to get the next page. <code>notes-cli list --all</code> does this for you.</p>
+<h2 id="deleting"><a class="anchor" href="#deleting" aria-hidden="true" tabindex="-1">#</a>Deleting</h2>
+<p>Deleting is permanent. <code>notes-cli delete</code> asks first on a terminal, and needs <code>--yes</code> in scripts.</p>
+      </div>
+      <nav class="pager" aria-label="Previous and next"><a class="prev" href="../how-it-works/"><span>Previous</span>How it works</a><a class="next" href="../api/"><span>Next</span>Use the API</a></nav>
+      <footer class="page-foot"><p>Notes is the example product the My-Skills templates generate. These docs were written with the product-docs skill.</p><p><a href="../llms.txt">llms.txt</a> · <a href="../first-task.md">This page as Markdown</a></p></footer>
+    </article>
+  </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#reading-every-page">Reading every page</a></li><li class="l2"><a href="#deleting">Deleting</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{
+  "name": "{{APP_NAME}}",
+  "version": "0.1.0",
+  "private": true,
+  "description": "{{APP_NAME}}: notes HTTP service (Fastify, PostgreSQL)",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "dev": "node --env-file-if-exists=.env --watch src/main.ts",
+    "migrate": "node --env-file-if-exists=.env src/migrate.ts",
+    "fmt": "prettier --write src '*.{ts,js}' && eslint --fix .",
+    "lint": "prettier --check src '*.{ts,js}' && eslint --max-warnings=0 . && tsc --noEmit",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "fastify": "5.12.8",
+    "pg": "8.23.1",
+    "pino": "10.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@testcontainers/postgresql": "12.2.2",
+    "@types/node": "24.19.4",
+    "@types/pg": "8.23.1",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "9.39.5",
+    "eslint-plugin-security": "4.2.1",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "testcontainers": "12.2.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
+  }
+}

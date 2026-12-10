@@ -1,0 +1,26 @@
+# osv-scanner reads this file from the repo root (scripts/security-scan.sh, make scan).
+# Each ignore needs a reason and an expiry; remove entries as soon as a fixed version is available.
+#
+# testcontainers 12.x -> archiver 7 -> archiver-utils -> glob 10 / readdir-glob -> minimatch 9.
+# Dev/test-only (never in the production image: npm ci --omit=dev). The vulnerable code paths
+# (glob AbortSignal/ignore handling, minimatch pattern expansion) only see this repo's own fixed
+# patterns when Testcontainers copies files, which these tests don't do. No patched archiver 7 exists.
+[[IgnoredVulns]]
+id = "GHSA-3g3m-2fjr-6pw4"
+ignoreUntil = 2027-03-31
+reason = "glob via testcontainers (dev only), not reachable with untrusted input"
+
+[[IgnoredVulns]]
+id = "GHSA-c6wh-w8c3-cv3g"
+ignoreUntil = 2027-03-31
+reason = "glob via testcontainers (dev only), not reachable with untrusted input"
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+ignoreUntil = 2027-03-31
+reason = "minimatch via testcontainers (dev only), not reachable with untrusted input"
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+ignoreUntil = 2027-03-31
+reason = "minimatch via testcontainers (dev only), not reachable with untrusted input"

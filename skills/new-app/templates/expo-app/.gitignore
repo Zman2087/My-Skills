@@ -1,0 +1,23 @@
+# node / expo
+node_modules/
+.expo/
+dist/
+web-build/
+coverage/
+expo-env.d.ts
+*.tsbuildinfo
+.metro-health-check*
+# Native folders are generated from app.json by `expo prebuild` (Continuous Native Generation): never edit or commit them.
+/ios
+/android
+# Signing material never lives in git (EAS credentials or the CI secret store hold it).
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+*.orig.*
+google-services.json
+GoogleService-Info.plist
+# test output
+.maestro/output/

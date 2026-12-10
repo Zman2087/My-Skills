@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fernhill Coffee: roaster and cafe, Fernhill</title>
+<meta name="description" content="Small-batch coffee roasted behind the counter on Tuesdays and Fridays, poured from 6:30am on weekdays. Menu, beans to take home, hours and address.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E3A64A'/></svg>">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preload" href="assets/fonts/fraunces-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/img/roaster-tray.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="scrollcraft.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#menu">Skip to the menu</a>
+
+<header class="bar">
+  <a class="bar__mark" href="#top">Fernhill Coffee</a>
+  <nav class="bar__nav" aria-label="Sections">
+    <a href="#menu">Menu</a>
+    <a href="#beans">Beans</a>
+    <a href="#visit">Visit</a>
+  </nav>
+  <a class="btn btn--small" href="https://example.com/fernhill/order">Order ahead</a>
+</header>
+
+<main id="top">
+
+  <!-- Recognition: the morning cup, three planes deep -->
+  <section class="hero" data-sc-act="pin" data-sc-span="1.7" data-fh-act="hero" aria-labelledby="hero-title">
+    <div class="hero__stage" data-sc-stage>
+      <div class="hero__far" aria-hidden="true">
+        <img src="assets/img/roaster-tray.webp" width="1920" height="1348" alt="" fetchpriority="high">
+      </div>
+      <div class="hero__shade" aria-hidden="true"></div>
+      <div class="hero__copy" data-sc-cue="0 1 0 0.18">
+        <h1 id="hero-title" class="hero__title"><span class="hero__line">Roasted out back.</span> <span class="hero__line">Poured out front.</span></h1>
+        <p class="hero__lede">Small-batch coffee, roasted behind the counter and poured from 6:30 weekdays.</p>
+        <p class="hero__actions">
+          <a class="btn" href="https://example.com/fernhill/order">Order ahead</a>
+          <a class="textlink" href="#menu">See the menu</a>
+        </p>
+      </div>
+      <div class="hero__cup" aria-hidden="true">
+        <img src="assets/img/cup-cutout.webp" width="713" height="690" alt="">
+      </div>
+      <div class="hero__near" aria-hidden="true">
+        <img src="assets/img/beans-cutout.webp" width="1500" height="1000" alt="">
+      </div>
+    </div>
+  </section>
+
+  <!-- The quiet before the peak -->
+  <section id="about" class="behind" data-sc-act="flow">
+    <div class="wrap behind__grid">
+      <h2 class="behind__title" data-sc-cue="0.1" data-sc-kinetic="lines">The roaster sits behind the counter.</h2>
+      <div class="behind__body">
+        <p>Every batch is roasted right here, on Tuesdays and Fridays. Each one takes about twelve minutes, start to finish.</p>
+        <p class="behind__turn">Here’s one.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- The peak: a batch roasts under your hand, then folds back into a bag -->
+  <section id="roast" class="roast" data-sc-act="pin" data-sc-span="3.2" data-fh-act="roast" aria-labelledby="roast-title">
+    <div class="roast__stage" data-sc-stage>
+      <div class="roast__drum" aria-hidden="true">
+        <div class="roast__spin">
+          <img class="roast__green" src="assets/img/green-beans.webp" width="1920" height="1440" alt="" loading="lazy">
+          <img class="roast__brown" src="assets/img/roasted-beans.webp" width="1920" height="1280" alt="" loading="lazy">
+        </div>
+      </div>
+      <div class="roast__rim" aria-hidden="true"></div>
+      <div class="roast__shade" aria-hidden="true"></div>
+      <div class="roast__copy">
+        <h2 id="roast-title" class="roast__title">Twelve minutes in the drum.</h2>
+        <p class="roast__clock" aria-hidden="true"><span data-fh-clock>12:00</span></p>
+        <ol class="roast__steps">
+          <li data-fh-at="0">Green beans go in</li>
+          <li data-fh-at="0.22">They dry out and turn pale yellow</li>
+          <li data-fh-at="0.5">The colour deepens to brown</li>
+          <li data-fh-at="0.8">First crack: the beans start to pop</li>
+          <li data-fh-at="0.97">Out to the tray to cool</li>
+        </ol>
+        <div id="beans" class="roast__bag" data-fh-bag>
+          <h3 class="roast__bag-title">Take a bag home</h3>
+          <table class="prices">
+            <caption class="visually-hidden">House blend beans</caption>
+            <tbody>
+              <tr><th scope="row">House blend, 250g</th><td>$18</td></tr>
+              <tr><th scope="row">House blend, 1kg</th><td>$60</td></tr>
+              <tr><th scope="row">Ground to order</th><td>Free</td></tr>
+            </tbody>
+          </table>
+          <a class="btn btn--quiet" href="https://example.com/fernhill/beans">Buy beans</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Range: the menu on its own paper -->
+  <section id="menu" class="menu" data-sc-act="flow">
+    <div class="wrap menu__grid">
+      <figure class="menu__photo" data-sc-reveal="up" data-sc-reveal-at="0.04 0.34">
+        <img src="assets/img/espresso-pour.webp" width="1282" height="1920" alt="Two espresso shots running from a chrome machine into small glass cups" loading="lazy">
+      </figure>
+      <div class="menu__list">
+        <h2 class="menu__title">The menu</h2>
+        <p class="menu__lede">Espresso is the House blend. The filter is a single origin that changes every few weeks.</p>
+        <h3 class="menu__group">Coffee</h3>
+        <table class="prices prices--menu">
+          <caption class="visually-hidden">Coffee</caption>
+          <tbody>
+            <tr><th scope="row">Espresso</th><td>$4.00</td></tr>
+            <tr><th scope="row">Piccolo</th><td>$4.50</td></tr>
+            <tr><th scope="row">Long black</th><td>$4.50</td></tr>
+            <tr><th scope="row">Flat white</th><td>$5.00</td></tr>
+            <tr><th scope="row">Batch filter</th><td>$5.50</td></tr>
+            <tr><th scope="row">Chai latte</th><td>$5.50</td></tr>
+          </tbody>
+        </table>
+        <h3 class="menu__group">To eat</h3>
+        <table class="prices prices--menu">
+          <caption class="visually-hidden">To eat</caption>
+          <tbody>
+            <tr><th scope="row">Banana bread, toasted with butter</th><td>$6.00</td></tr>
+            <tr><th scope="row">Sourdough toast, butter and jam</th><td>$7.00</td></tr>
+          </tbody>
+        </table>
+        <p class="menu__note">Oat or soy milk is 80c extra.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Commitment: the page ends where it started, at the cup -->
+  <section id="visit" class="visit" data-sc-act="pin" data-sc-span="1.3" data-fh-act="visit" aria-labelledby="visit-title">
+    <div class="visit__stage" data-sc-stage>
+      <div class="wrap visit__grid" data-sc-cue="0 1 0 0">
+        <div class="visit__main">
+          <h2 id="visit-title" class="visit__title">Come by for a cup.</h2>
+          <p class="visit__now" data-fh-open aria-live="polite"></p>
+          <p class="visit__where">[street address], Fernhill</p>
+          <table class="hours">
+            <caption class="visually-hidden">Opening hours</caption>
+            <tbody>
+              <tr><th scope="row">Monday to Friday</th><td>6:30am to 3pm</td></tr>
+              <tr><th scope="row">Saturday</th><td>7am to 2pm</td></tr>
+              <tr><th scope="row">Sunday</th><td>8am to 1pm</td></tr>
+            </tbody>
+          </table>
+          <p class="visit__actions"><a class="btn" href="https://example.com/fernhill/order">Order ahead</a></p>
+        </div>
+        <div class="visit__cup" aria-hidden="true">
+          <img src="assets/img/cup-cutout.webp" width="713" height="690" alt="" loading="lazy">
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__grid">
+    <form class="signup" id="newsletter" action="#" method="post" data-endpoint="" novalidate>
+      <label class="signup__label" for="email">One email on roast days, nothing else.</label>
+      <div class="signup__row">
+        <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+        <button class="btn btn--quiet" type="submit">Sign me up</button>
+      </div>
+      <p class="signup__help" id="email-help" aria-live="polite"></p>
+    </form>
+    <div class="foot__contact">
+      <p>[phone]</p>
+      <p>[email]</p>
+    </div>
+    <nav class="foot__nav" aria-label="Page">
+      <a href="#about">The roaster</a>
+      <a href="#menu">Menu</a>
+      <a href="#beans">Beans</a>
+      <a href="#visit">Hours and address</a>
+      <a href="https://example.com/fernhill/order">Order ahead</a>
+    </nav>
+  </div>
+  <div class="wrap foot__small">
+    <p>Fernhill Coffee is a fictional cafe, made up for this example.</p>
+    <p class="credits" data-credits>Photographs from Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Cooling_time_for_coffee.jpg">Jameswasswa</a> (CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:Espresso_Coffee_01.jpg">Jubair1985</a> (CC0), <a href="https://commons.wikimedia.org/wiki/File:Roasted_coffee_beans_on_the_surface._01.jpg">A S M Jobaer</a> (CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:Green_Coffee_Beans_(4075921494).jpg">Michael Allen Smith</a> (CC BY-SA 2.0), <a href="https://commons.wikimedia.org/wiki/File:Espresso_coffee_pouring_from_retro_espresso_machine.jpg">Shixart1985</a> (CC BY 2.0). Cropped, cut out and re-encoded for this page.</p>
+  </div>
+</footer>
+
+<script src="scrollcraft.js" defer></script>
+<script src="assets/motion.js" defer></script>
+<script src="assets/scroll-smooth.js" defer></script>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

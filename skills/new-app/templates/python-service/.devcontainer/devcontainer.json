@@ -1,0 +1,16 @@
+{
+  "name": "{{APP_NAME}}",
+  "image": "mcr.microsoft.com/devcontainers/python:3.14-trixie",
+  "features": {},
+  "containerEnv": { "APP_ENV": "dev", "UV_LINK_MODE": "copy" },
+  "postCreateCommand": "pipx install uv==0.13.13 && make setup",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "charliermarsh.ruff", "ms-python.mypy-type-checker"],
+      "settings": {
+        "python.defaultInterpreterPath": "${containerWorkspaceFolder}/.venv/bin/python",
+        "[python]": { "editor.defaultFormatter": "charliermarsh.ruff", "editor.formatOnSave": true }
+      }
+    }
+  }
+}

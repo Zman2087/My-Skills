@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<!-- DELIBERATE COUNTER-EXAMPLE. This page reproduces what a one-shot "make a pottery studio website" prompt typically
+     returns, so the demo video can compare it with the scroll-craft build in ../site. Every stat, review and badge on it
+     is invented on purpose, as part of the slop. Do not reuse. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Kiln & Clay | Unleash Your Inner Artist</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0b0b1a;color:#e8e8f5;line-height:1.6}
+  a{color:inherit;text-decoration:none}
+  .nav{position:fixed;inset:0 0 auto;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:18px 64px;background:rgba(11,11,26,.6);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08)}
+  .logo{font-weight:800;font-size:22px;background:linear-gradient(90deg,#a855f7,#6366f1);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .nav ul{display:flex;gap:36px;list-style:none;font-size:15px;color:#b9b9d6}
+  .btn{display:inline-block;padding:13px 28px;border-radius:999px;font-weight:600;background:linear-gradient(90deg,#a855f7,#6366f1);color:#fff;box-shadow:0 0 32px rgba(139,92,246,.55);transition:all .3s}
+  .btn.ghost{background:rgba(255,255,255,.06);box-shadow:none;border:1px solid rgba(255,255,255,.15)}
+  .hero{min-height:100vh;display:grid;place-items:center;text-align:center;padding:140px 24px 80px;background:radial-gradient(ellipse at 30% 20%,rgba(168,85,247,.35),transparent 55%),radial-gradient(ellipse at 75% 70%,rgba(99,102,241,.35),transparent 55%),linear-gradient(rgba(11,11,26,.7),rgba(11,11,26,.92)),url(../site/assets/hands-wheel.webp) center/cover}
+  .pill{display:inline-block;padding:8px 18px;border-radius:999px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#c4b5fd;background:rgba(139,92,246,.15);border:1px solid rgba(139,92,246,.4);margin-bottom:28px}
+  h1{font-size:76px;line-height:1.05;font-weight:800;letter-spacing:-.02em;max-width:980px;margin:0 auto 26px}
+  h1 span{background:linear-gradient(90deg,#c084fc,#818cf8,#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{font-size:20px;color:#b9b9d6;max-width:640px;margin:0 auto 40px}
+  .ctas{display:flex;gap:16px;justify-content:center;margin-bottom:48px}
+  .badges{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .badges span{padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:14px}
+  .scroll{margin-top:56px;font-size:12px;letter-spacing:.3em;color:#8b8bab;animation:bob 2s infinite}
+  @keyframes bob{50%{transform:translateY(8px)}}
+  section{padding:120px 64px;max-width:1280px;margin:0 auto}
+  .kicker{text-align:center;color:#a78bfa;font-size:13px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:14px}
+  h2{text-align:center;font-size:48px;font-weight:800;letter-spacing:-.02em;margin-bottom:18px}
+  .sub{text-align:center;color:#9d9dbd;max-width:620px;margin:0 auto 64px;font-size:18px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+  .stat{padding:36px;border-radius:24px;text-align:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+  .stat b{display:block;font-size:46px;background:linear-gradient(90deg,#c084fc,#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+  .card{padding:40px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px);transition:all .3s}
+  .card .ic{width:60px;height:60px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:linear-gradient(135deg,#a855f7,#6366f1);margin-bottom:24px;box-shadow:0 0 28px rgba(139,92,246,.5)}
+  .card h3{font-size:22px;margin-bottom:10px}
+  .card p{color:#a3a3c2}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+  .split img{width:100%;border-radius:28px;border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 80px rgba(99,102,241,.35)}
+  .split h2,.split .kicker{text-align:left}
+  .split ul{list-style:none;margin:28px 0 36px}
+  .split li{padding:10px 0;color:#c5c5e0}
+  .quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+  .quote{padding:36px;border-radius:24px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+  .stars{color:#fbbf24;margin-bottom:14px;letter-spacing:4px}
+  .who{margin-top:20px;display:flex;align-items:center;gap:12px;color:#9d9dbd;font-size:14px}
+  .who i{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#a855f7,#60a5fa)}
+  .price{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+  .tier{padding:44px;border-radius:28px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);text-align:center}
+  .tier.pop{border:2px solid #8b5cf6;box-shadow:0 0 60px rgba(139,92,246,.4);transform:scale(1.04)}
+  .tier .tag{display:inline-block;font-size:12px;padding:5px 14px;border-radius:999px;background:#8b5cf6;margin-bottom:16px}
+  .tier b{display:block;font-size:54px;margin:12px 0}
+  .final{text-align:center;border-radius:36px;padding:90px 40px;background:linear-gradient(135deg,#7c3aed,#4f46e5 60%,#2563eb)}
+  .final h2{color:#fff}
+  footer{text-align:center;padding:60px;color:#6b6b8a;font-size:14px}
+</style>
+</head>
+<body>
+<nav class="nav"><a class="logo" href="#">🏺 Kiln &amp; Clay</a><ul><li>Home</li><li>About</li><li>Classes</li><li>Gallery</li><li>Testimonials</li><li>Contact</li></ul><a class="btn" href="#">Get Started</a></nav>
+
+<header class="hero"><div>
+  <div class="pill">✨ Welcome to Kiln &amp; Clay Studio</div>
+  <h1>Unleash Your Inner Artist — <span>Discover the Magic of Pottery</span></h1>
+  <p class="lead">Experience the transformative power of clay in our state-of-the-art studio. Whether you're a beginner or a seasoned artist, your creative journey starts here — seamlessly.</p>
+  <div class="ctas"><a class="btn" href="#">Book Your Class Today 🚀</a><a class="btn ghost" href="#">Learn More</a></div>
+  <div class="badges"><span>🎨 All Skill Levels</span><span>🔥 Expert Instructors</span><span>⭐ 4.9/5 Rating</span></div>
+  <div class="scroll">SCROLL TO EXPLORE ↓</div>
+</div></header>
+
+<section><div class="stats">
+  <div class="stat"><b>500+</b>Happy Students</div><div class="stat"><b>10K+</b>Pieces Created</div><div class="stat"><b>15+</b>Years Experience</div><div class="stat"><b>98%</b>Satisfaction</div>
+</div></section>
+
+<section>
+  <p class="kicker">Why Choose Us</p><h2>Elevate Your Creative Journey</h2>
+  <p class="sub">We provide everything you need to unlock your full potential and create stunning, one-of-a-kind ceramic masterpieces.</p>
+  <div class="cards">
+    <div class="card"><div class="ic">🎓</div><h3>Expert Instructors</h3><p>Learn from passionate, world-class artists dedicated to helping you thrive and grow.</p></div>
+    <div class="card"><div class="ic">🏺</div><h3>Premium Materials</h3><p>Work with the highest-quality clay and glazes for stunning, professional results every time.</p></div>
+    <div class="card"><div class="ic">💜</div><h3>Welcoming Community</h3><p>Join a vibrant, supportive community of makers who share your passion for creativity.</p></div>
+  </div>
+</section>
+
+<section><div class="split">
+  <img src="../site/assets/kiln.webp" alt="Kiln">
+  <div><p class="kicker">Our Story</p><h2>Where Passion Meets Craftsmanship</h2>
+  <p class="lead" style="margin:0">At Kiln &amp; Clay, we believe everyone has an artist inside. Our mission is to empower you to bring your vision to life through the timeless art of pottery.</p>
+  <ul><li>✅ State-of-the-art equipment</li><li>✅ Flexible scheduling</li><li>✅ Small class sizes</li><li>✅ All materials included</li></ul>
+  <a class="btn" href="#">Discover More →</a></div>
+</div></section>
+
+<section>
+  <p class="kicker">Testimonials</p><h2>What Our Students Say</h2><p class="sub">Don't just take our word for it — hear from our amazing community.</p>
+  <div class="quotes">
+    <div class="quote"><div class="stars">★★★★★</div>"Absolutely life-changing! I never knew I had it in me. The instructors are amazing!"<div class="who"><i></i>Sarah M. · Student</div></div>
+    <div class="quote"><div class="stars">★★★★★</div>"The best experience of my life. I can't recommend Kiln &amp; Clay enough. 10/10!"<div class="who"><i></i>James T. · Designer</div></div>
+    <div class="quote"><div class="stars">★★★★★</div>"A truly magical space. I've found my passion and a wonderful community."<div class="who"><i></i>Emily R. · Teacher</div></div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">Pricing</p><h2>Choose Your Perfect Plan</h2><p class="sub">Flexible options designed to fit your creative goals and lifestyle.</p>
+  <div class="price">
+    <div class="tier"><h3>Starter</h3><b>$99</b><p>Perfect for beginners</p></div>
+    <div class="tier pop"><span class="tag">⭐ Most Popular</span><h3>Creator</h3><b>$290</b><p>Our best-value weekend</p></div>
+    <div class="tier"><h3>Master</h3><b>$599</b><p>For serious artists</p></div>
+  </div>
+</section>
+
+<section><div class="final"><h2>Ready to Start Your Journey? 🎉</h2><p class="lead" style="color:#e0e7ff">Join hundreds of happy students and discover the artist within you today.</p><a class="btn ghost" href="#">Get Started Now</a></div></section>
+
+<footer>© 2026 Kiln &amp; Clay. All rights reserved. Made with 💜</footer>
+</body>
+</html>

@@ -1,0 +1,24 @@
+Change a note's title or body
+
+Usage:
+  demo-cli update <id> [flags]
+
+Changes the title, the body or both. Fields you leave out stay as they are; --body "" clears the body.
+
+Flags:
+  --body TEXT       change the body to TEXT ("-" reads stdin)
+  --body-file FILE  read the new body from FILE ("-" reads stdin)
+  --title TITLE     change the title to TITLE
+
+Global flags:
+  --api-url URL       notes API base URL (default http://localhost:8080)
+  --output FORMAT     table or json (default: table on a terminal, json otherwise)
+  --quiet, -q         print only essential output
+  --no-color          disable colour (also NO_COLOR=1 or TERM=dumb)
+  --timeout DURATION  request timeout, e.g. 10s (default 30s)
+  --version           show the version
+  --help, -h          show help
+
+Examples:
+  demo-cli update <id> --title "New title"
+  demo-cli update <id> --body-file notes.md

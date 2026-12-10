@@ -1,0 +1,45 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (Renovate keeps the SHA current)
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0 (Renovate keeps the SHA current)
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Lint and test (the Postgres integration test uses the runner's Docker)
+        run: make setup lint test
+
+  image:
+    runs-on: ubuntu-latest
+    needs: check
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (Renovate keeps the SHA current)
+        with: { persist-credentials: false }
+      - name: Build image
+        run: make docker-build IMAGE=app VERSION=${{ github.sha }} GIT_COMMIT=${{ github.sha }}
+      - name: SBOM
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4 (Renovate keeps the SHA current)
+        with:
+          image: app:dev
+          format: spdx-json
+          output-file: sbom.spdx.json
+      - name: Scan image (fail on fixable HIGH/CRITICAL)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0 (Renovate keeps the SHA current)
+        with:
+          image-ref: app:dev
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"

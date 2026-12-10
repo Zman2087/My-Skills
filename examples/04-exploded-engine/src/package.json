@@ -1,0 +1,13 @@
+{
+  "name": "v12-engine-demo",
+  "private": true,
+  "description": "Builds assets/engine3d.js for the V12 demo page: three.js plus the scene code, bundled and minified.",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild engine3d.js --bundle --minify --format=esm --target=es2020 --legal-comments=linked --outfile=../assets/engine3d.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.187.0"
+  }
+}

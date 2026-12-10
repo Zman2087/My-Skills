@@ -1,0 +1,45 @@
+# Lint, test, cross-compile every release target, build the image, SBOM and image scan.
+# security.yml (secrets, SAST, dependency CVEs) runs alongside this on every push and nightly.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      IMAGE: {{APP_NAME}}:ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Renovate updates the SHA
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0, Renovate updates the SHA
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: tools/go.sum
+      - name: Lint and test
+        run: make lint test
+      - name: Cross-compile (linux, darwin, windows x amd64, arm64)
+        run: make dist
+      - name: Build image
+        run: make docker-build IMAGE="$IMAGE"
+      - name: SBOM
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4, Renovate updates the SHA
+        with:
+          image: ${{ env.IMAGE }}
+          format: spdx-json
+          output-file: sbom.spdx.json
+      - name: Scan image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0, Renovate updates the SHA
+        with:
+          image-ref: ${{ env.IMAGE }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"

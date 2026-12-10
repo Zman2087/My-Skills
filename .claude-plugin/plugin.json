@@ -1,0 +1,6 @@
+{
+  "name": "my-skills",
+  "version": "1.2.0",
+  "description": "One engineering contract for every coding agent, start to finish: architecture decisions, new-app templates (Go, Python, Java, Node, React, MCP server, CLI, Expo, Flutter), integrations (APIs, MCP, CLIs, webhooks), mobile apps, product docs, secure-code review gate and scans, maintenance, language styles, dev containers, local LLM setup, agent workflows, and scroll-craft-led web design with Motion.",
+  "skills": "./skills/"
+}

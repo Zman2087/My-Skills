@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use the API · Notes docs</title>
+<meta name="description" content="Call Notes from your own code: requests, errors, pagination and request IDs.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="stylesheet" href="../assets/theme.css">
+<link rel="alternate" type="text/markdown" href="../api.md" title="This page as Markdown">
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/docs.js" defer></script>
+</head>
+<body data-root="../" data-md="../api.md">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false"><span class="sr">Menu</span><span class="bars" aria-hidden="true"></span></button>
+    <a class="brand" href="../"><span>Notes</span><span class="badge">Docs</span></a>
+    <button class="search-btn" type="button" aria-haspopup="dialog"><span class="search-icon" aria-hidden="true"></span><span class="search-label">Search docs…</span><kbd>⌘K</kbd></button>
+    <nav class="top-links" aria-label="Site"><a href="https://github.com/Zman2087/My-Skills" rel="noopener">GitHub</a></nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Docs"><nav><div class="nav-group"><p class="nav-title">Start here</p><ul><li><a href="../">Notes</a></li><li><a href="../quickstart/">Quickstart</a></li><li><a href="../how-it-works/">How it works</a></li></ul></div><div class="nav-group"><p class="nav-title">Guides</p><ul><li><a href="../first-task/">Write, find and change notes</a></li></ul></div><div class="nav-group"><p class="nav-title">Connect</p><ul><li><a href="../api/" aria-current="page">Use the API</a></li><li><a href="../api-reference/">API reference</a></li><li><a href="../connect-assistant/">Connect your AI assistant</a></li><li><a href="../mcp-tools/">MCP tools reference</a></li><li><a href="../cli/">CLI reference</a></li></ul></div><div class="nav-group"><p class="nav-title">Run it</p><ul><li><a href="../self-hosting/">Self-hosting</a></li><li><a href="../configuration/">Configuration</a></li></ul></div><div class="nav-group"><p class="nav-title">Help</p><ul><li><a href="../troubleshooting/">Troubleshooting</a></li><li><a href="../faq/">FAQ</a></li><li><a href="../changelog/">Changelog</a></li></ul></div></nav></aside>
+  <main id="main" class="content">
+    <article>
+      <header class="page-head">
+        <div class="eyebrow-row"><p class="eyebrow">Connect</p><div class="page-actions"><button class="copy-page" type="button">Copy page</button><a class="view-md" href="../api.md">View as Markdown</a></div></div>
+        <h1>Use the API</h1>
+        <p class="lede">Call Notes from your own code: requests, errors, pagination and request IDs.</p>
+      </header>
+      <div class="prose">
+<p>The API is HTTP + JSON under <code>/v1</code>. Every endpoint is listed in the <a href="../api-reference/">API reference</a>.</p>
+<h2 id="your-first-request"><a class="anchor" href="#your-first-request" aria-hidden="true" tabindex="-1">#</a>Your first request</h2>
+<div class="tabs">
+<div class="tab-list" role="tablist"><button type="button" role="tab" id="tab-1-0" aria-controls="panel-1-0" aria-selected="true" tabindex="0" data-tab="curl">curl</button><button type="button" role="tab" id="tab-1-1" aria-controls="panel-1-1" aria-selected="false" tabindex="-1" data-tab="JavaScript">JavaScript</button><button type="button" role="tab" id="tab-1-2" aria-controls="panel-1-2" aria-selected="false" tabindex="-1" data-tab="Python">Python</button></div>
+<div class="tab-panel" role="tabpanel" id="panel-1-0" aria-labelledby="tab-1-0" data-tab="curl"><p class="tab-name">curl</p><div class="code" data-lang="bash"><pre><code>curl -sS 'http://localhost:8080/v1/notes?limit=5'</code></pre></div></div>
+<div class="tab-panel" role="tabpanel" id="panel-1-1" aria-labelledby="tab-1-1" data-tab="JavaScript"><p class="tab-name">JavaScript</p><div class="code" data-lang="js"><pre><code>const res = await fetch(&quot;http://localhost:8080/v1/notes?limit=5&quot;, { signal: AbortSignal.timeout(5000) });
+if (!res.ok) throw new Error((await res.json()).detail);
+const { items, next_cursor } = await res.json();</code></pre></div></div>
+<div class="tab-panel" role="tabpanel" id="panel-1-2" aria-labelledby="tab-1-2" data-tab="Python"><p class="tab-name">Python</p><div class="code" data-lang="python"><pre><code>import httpx
+r = httpx.get(&quot;http://localhost:8080/v1/notes&quot;, params={&quot;limit&quot;: 5}, timeout=5)
+r.raise_for_status()
+page = r.json()</code></pre></div></div>
+</div>
+<h2 id="errors"><a class="anchor" href="#errors" aria-hidden="true" tabindex="-1">#</a>Errors</h2>
+<p>Every error is an <a href="https://www.rfc-editor.org/rfc/rfc9457" rel="noopener">RFC 9457</a> problem details document (<code>application/problem+json</code>):</p>
+<div class="code" data-lang="json"><pre><code>{ &quot;type&quot;: &quot;about:blank&quot;, &quot;title&quot;: &quot;Not Found&quot;, &quot;status&quot;: 404, &quot;detail&quot;: &quot;The note does not exist.&quot;, &quot;instance&quot;: &quot;/v1/notes/0190c0de-0000-7000-8000-000000000001&quot; }</code></pre></div>
+<p>Validation errors (<code>422</code>) list each problem field. Quote the <code>X-Request-ID</code> response header when you report a problem: it finds the matching log line.</p>
+<h2 id="pagination"><a class="anchor" href="#pagination" aria-hidden="true" tabindex="-1">#</a>Pagination</h2>
+<p><code>limit</code> is 1–100 (default 20). The response is <code>{&quot;items&quot;: [...], &quot;next_cursor&quot;: &quot;...&quot;}</code>. Pass <code>next_cursor</code> back as <code>cursor</code> until it is <code>null</code>. Cursors are opaque, so don't build them yourself.</p>
+<h2 id="versions"><a class="anchor" href="#versions" aria-hidden="true" tabindex="-1">#</a>Versions</h2>
+<p>The version is in the path. Changes that add fields stay in <code>/v1</code>. Anything that would break a client gets a new version, announced in the <a href="../changelog/">changelog</a>.</p>
+      </div>
+      <nav class="pager" aria-label="Previous and next"><a class="prev" href="../first-task/"><span>Previous</span>Write, find and change notes</a><a class="next" href="../api-reference/"><span>Next</span>API reference</a></nav>
+      <footer class="page-foot"><p>Notes is the example product the My-Skills templates generate. These docs were written with the product-docs skill.</p><p><a href="../llms.txt">llms.txt</a> · <a href="../api.md">This page as Markdown</a></p></footer>
+    </article>
+  </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#your-first-request">Your first request</a></li><li class="l2"><a href="#errors">Errors</a></li><li class="l2"><a href="#pagination">Pagination</a></li><li class="l2"><a href="#versions">Versions</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+</body>
+</html>

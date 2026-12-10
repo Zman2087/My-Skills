@@ -1,0 +1,7 @@
+{
+  "hooks": {
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/secure-code/scripts/security-gate.sh\"", "timeout": 20 } ] }
+    ]
+  }
+}

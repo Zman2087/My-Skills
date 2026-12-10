@@ -1,0 +1,34 @@
+# Notes docs
+
+> How to use Notes: run it, write and find notes, and use it from your code, the command line or your AI assistant.
+
+Each page is also available as Markdown at the address below. The whole set is in /docs/llms-full.txt.
+
+## Start here
+
+- [Notes](/docs/index.md): A small notes service you can use from the web, your own code, the command line or your AI assistant.
+- [Quickstart](/docs/quickstart.md): Run Notes on your computer with Docker and write your first note in about five minutes.
+- [How it works](/docs/how-it-works.md): The parts of Notes, what happens to a request, where notes are stored and what Notes never does.
+
+## Guides
+
+- [Write, find and change notes](/docs/first-task.md): Create, list, read, update and delete notes, from the API or the command line.
+
+## Connect
+
+- [Use the API](/docs/api.md): Call Notes from your own code: requests, errors, pagination and request IDs.
+- [API reference](/docs/api-reference.md): Every endpoint of the notes API (version 0.1.0), with parameters, responses and examples.
+- [Connect your AI assistant](/docs/connect-assistant.md): Use Notes from Claude Code, Claude Desktop, Cursor or VS Code through the Notes MCP server.
+- [MCP tools reference](/docs/mcp-tools.md): Every tool, resource and prompt the Notes MCP server gives an AI assistant, with arguments and what each may change.
+- [CLI reference](/docs/cli.md): Every notes-cli command and flag, taken from the program's own help.
+
+## Run it
+
+- [Self-hosting](/docs/self-hosting.md): Run Notes on your own server with Docker, update it and back it up.
+- [Configuration](/docs/configuration.md): Every environment variable Notes and its clients read, with defaults.
+
+## Help
+
+- [Troubleshooting](/docs/troubleshooting.md): Fixes for the problems people hit most, by symptom.
+- [FAQ](/docs/faq.md): Short answers to common questions about Notes.
+- [Changelog](/docs/changelog.md): What changed in each release of Notes, newest first.

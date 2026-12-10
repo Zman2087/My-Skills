@@ -1,0 +1,26 @@
+List notes, newest first
+
+Usage:
+  demo-cli list [flags]
+
+Lists one page of notes, newest first. When there are more, the next page's cursor is
+printed on stderr (table) or in next_cursor (json). --all follows the cursors to the end.
+
+Flags:
+  --all            fetch every page
+  --cursor CURSOR  start at CURSOR from a previous page's output
+  --limit N        fetch N notes per page, 1-100 (default 20)
+
+Global flags:
+  --api-url URL       notes API base URL (default http://localhost:8080)
+  --output FORMAT     table or json (default: table on a terminal, json otherwise)
+  --quiet, -q         print only essential output
+  --no-color          disable colour (also NO_COLOR=1 or TERM=dumb)
+  --timeout DURATION  request timeout, e.g. 10s (default 30s)
+  --version           show the version
+  --help, -h          show help
+
+Examples:
+  demo-cli list
+  demo-cli list --limit 5
+  demo-cli list --all --output json

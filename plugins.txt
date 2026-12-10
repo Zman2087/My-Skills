@@ -1,0 +1,8 @@
+# Claude Code plugins that pair well with these skills (installed by ./install.sh --plugins). Other harnesses: see README "Other tools".
+superpowers@claude-plugins-official
+frontend-design@claude-plugins-official
+playwright@claude-plugins-official
+security-guidance@claude-plugins-official
+code-simplifier@claude-plugins-official
+superdesign@claude-plugins-official
+stripe@claude-plugins-official

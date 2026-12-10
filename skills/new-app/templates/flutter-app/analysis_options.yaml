@@ -1,0 +1,16 @@
+# very_good_analysis: strict casts, inference and raw types, plus ~200 lints. Infos fail the build (make lint).
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+  errors:
+    todo: ignore
+
+linter:
+  rules:
+    # An app, not a published package: public API docs only where they help (eng-standards still wants them on
+    # anything non-obvious).
+    public_member_api_docs: false

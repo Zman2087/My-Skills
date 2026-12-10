@@ -1,0 +1,11 @@
+{
+  "name": "{{APP_NAME}} (Node 24, Vite)",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:24",
+  "features": {},
+  "forwardPorts": [5173, 4173],
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode", "vitest.explorer"]
+    }
+  }
+}

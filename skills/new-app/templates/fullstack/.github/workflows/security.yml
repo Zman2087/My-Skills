@@ -1,0 +1,32 @@
+# Replaces the single-project security.yml from _common: the scan runs once per part (api/, web/),
+# because dependency scanners (npm audit, govulncheck, pip-audit, Maven) work from each part's root.
+name: security
+on:
+  push: { branches: [main] }
+  pull_request:
+  schedule: [{ cron: "17 3 * * *" }]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [api, web]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (Renovate keeps the SHA current)
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: Security scan (${{ matrix.part }})
+        run: STRICT=1 bash scripts/security-scan.sh ${{ matrix.part }}
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: Secrets in the whole repo and its history
+        run: STRICT=1 make _scan-secrets

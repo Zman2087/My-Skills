@@ -1,0 +1,51 @@
+demo-cli works with notes in a notes service from the command line.
+
+Usage:
+  demo-cli <command> [flags] [arguments]
+
+Commands:
+  list        List notes, newest first
+  get         Show one note
+  create      Create a note
+  update      Change a note's title or body
+  delete      Delete a note
+  version     Show the version
+  completion  Print a shell completion script
+  help        Show help for a command
+
+Global flags:
+  --api-url URL       notes API base URL (default http://localhost:8080)
+  --output FORMAT     table or json (default: table on a terminal, json otherwise)
+  --quiet, -q         print only essential output
+  --no-color          disable colour (also NO_COLOR=1 or TERM=dumb)
+  --timeout DURATION  request timeout, e.g. 10s (default 30s)
+  --version           show the version
+  --help, -h          show help
+
+Environment:
+  DEMO_CLI_API_URL
+      API base URL (--api-url wins)
+  DEMO_CLI_TOKEN
+      bearer token sent to the API (never printed)
+  NO_COLOR
+      disable colour
+
+Config file (JSON: api_url, token, output, timeout; must not be readable by others):
+  Linux    ~/.config/demo-cli/config.json
+  macOS    ~/Library/Application Support/demo-cli/config.json
+  Windows  %AppData%\demo-cli\config.json
+Precedence: flags, then environment, then the config file, then defaults.
+
+Exit codes:
+  0    success
+  1    error (API, network, config)
+  2    usage error
+  4    note not found
+  130  interrupted
+
+Examples:
+  demo-cli list
+  demo-cli create --title "Groceries" --body "Milk, eggs"
+  demo-cli get <id> --output json
+
+Run 'demo-cli <command> --help' for more about a command.

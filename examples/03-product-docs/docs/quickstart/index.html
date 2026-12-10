@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quickstart · Notes docs</title>
+<meta name="description" content="Run Notes on your computer with Docker and write your first note in about five minutes.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="stylesheet" href="../assets/theme.css">
+<link rel="alternate" type="text/markdown" href="../quickstart.md" title="This page as Markdown">
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/docs.js" defer></script>
+</head>
+<body data-root="../" data-md="../quickstart.md">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false"><span class="sr">Menu</span><span class="bars" aria-hidden="true"></span></button>
+    <a class="brand" href="../"><span>Notes</span><span class="badge">Docs</span></a>
+    <button class="search-btn" type="button" aria-haspopup="dialog"><span class="search-icon" aria-hidden="true"></span><span class="search-label">Search docs…</span><kbd>⌘K</kbd></button>
+    <nav class="top-links" aria-label="Site"><a href="https://github.com/Zman2087/My-Skills" rel="noopener">GitHub</a></nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Docs"><nav><div class="nav-group"><p class="nav-title">Start here</p><ul><li><a href="../">Notes</a></li><li><a href="../quickstart/" aria-current="page">Quickstart</a></li><li><a href="../how-it-works/">How it works</a></li></ul></div><div class="nav-group"><p class="nav-title">Guides</p><ul><li><a href="../first-task/">Write, find and change notes</a></li></ul></div><div class="nav-group"><p class="nav-title">Connect</p><ul><li><a href="../api/">Use the API</a></li><li><a href="../api-reference/">API reference</a></li><li><a href="../connect-assistant/">Connect your AI assistant</a></li><li><a href="../mcp-tools/">MCP tools reference</a></li><li><a href="../cli/">CLI reference</a></li></ul></div><div class="nav-group"><p class="nav-title">Run it</p><ul><li><a href="../self-hosting/">Self-hosting</a></li><li><a href="../configuration/">Configuration</a></li></ul></div><div class="nav-group"><p class="nav-title">Help</p><ul><li><a href="../troubleshooting/">Troubleshooting</a></li><li><a href="../faq/">FAQ</a></li><li><a href="../changelog/">Changelog</a></li></ul></div></nav></aside>
+  <main id="main" class="content">
+    <article>
+      <header class="page-head">
+        <div class="eyebrow-row"><p class="eyebrow">Start here</p><div class="page-actions"><button class="copy-page" type="button">Copy page</button><a class="view-md" href="../quickstart.md">View as Markdown</a></div></div>
+        <h1>Quickstart</h1>
+        <p class="lede">Run Notes on your computer with Docker and write your first note in about five minutes.</p>
+      </header>
+      <div class="prose">
+<p>You need: Docker 27 or newer with Compose, <code>git</code>, <code>make</code> and <code>curl</code>.</p>
+<ol class="steps">
+<li class="step"><h3 class="step-title" id="start-the-service-and-its-database">Start the service and its database</h3><div class="step-body"><div class="code" data-lang="bash"><pre><code>make setup      # copies .env.example to .env and installs the tools
+docker compose up -d db
+make migrate &amp;&amp; make run</code></pre></div></div></li>
+<li class="step"><h3 class="step-title" id="check-it-is-up">Check it is up</h3><div class="step-body"><div class="code" data-lang="bash"><pre><code>curl -sS http://localhost:8080/readyz</code></pre></div>
+<p>You should see <code>{&quot;status&quot;:&quot;ready&quot;}</code>.</p></div></li>
+<li class="step"><h3 class="step-title" id="write-your-first-note">Write your first note</h3><div class="step-body"><div class="code" data-lang="bash"><pre><code>curl -sS -X POST http://localhost:8080/v1/notes \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;title&quot;:&quot;Groceries&quot;,&quot;body&quot;:&quot;Milk, eggs, bread&quot;}'</code></pre></div>
+<p>The response is the new note, with its <code>id</code>, and a <code>Location</code> header pointing to it.</p></div></li>
+</ol>
+<p>Next: <a href="../first-task/">list and edit notes</a>, or <a href="../connect-assistant/">connect your AI assistant</a>.</p>
+      </div>
+      <nav class="pager" aria-label="Previous and next"><a class="prev" href="../"><span>Previous</span>Notes</a><a class="next" href="../how-it-works/"><span>Next</span>How it works</a></nav>
+      <footer class="page-foot"><p>Notes is the example product the My-Skills templates generate. These docs were written with the product-docs skill.</p><p><a href="../llms.txt">llms.txt</a> · <a href="../quickstart.md">This page as Markdown</a></p></footer>
+    </article>
+  </main>
+  <aside class="toc" aria-hidden="true"></aside>
+</div>
+<div class="scrim" hidden></div>
+</body>
+</html>

@@ -1,0 +1,23 @@
+Delete a note
+
+Usage:
+  demo-cli delete <id> [flags]
+
+Deletes a note. On a terminal it asks first; in scripts and pipes it refuses unless
+you pass --yes.
+
+Flags:
+  --yes, -y  delete without asking
+
+Global flags:
+  --api-url URL       notes API base URL (default http://localhost:8080)
+  --output FORMAT     table or json (default: table on a terminal, json otherwise)
+  --quiet, -q         print only essential output
+  --no-color          disable colour (also NO_COLOR=1 or TERM=dumb)
+  --timeout DURATION  request timeout, e.g. 10s (default 30s)
+  --version           show the version
+  --help, -h          show help
+
+Examples:
+  demo-cli delete <id>
+  demo-cli delete <id> --yes

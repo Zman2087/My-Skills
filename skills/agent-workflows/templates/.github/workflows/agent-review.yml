@@ -1,0 +1,26 @@
+# AI review on every PR, against AGENTS.md + the My-Skills standards. Comments only; never pushes.
+# Check https://github.com/anthropics/claude-code-action for current inputs; Renovate pins the action to a SHA.
+name: agent-review
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Review this pull request. Read AGENTS.md first, then the skills in .agents/skills
+            (eng-standards, secure-code, the language skill). Report, as PR review comments:
+            correctness bugs, security issues (run the secure-code checklist on the diff),
+            contract violations (layers, errors, config, tests, migrations), and missing tests.
+            Be specific (file:line, why, suggested fix). Do not push commits.

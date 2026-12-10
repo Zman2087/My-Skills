@@ -1,0 +1,7 @@
+# semgrep reads this from the scan root. It replaces semgrep's defaults.
+node_modules/
+dist/
+coverage/
+.expo/
+ios/
+android/

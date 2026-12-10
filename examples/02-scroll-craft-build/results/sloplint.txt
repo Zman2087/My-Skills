@@ -1,0 +1,5 @@
+site/assets/scrollcraft.css
+  FAIL 62 :287 [data-sc-in], [data-sc-stagger] > * is hidden at rest (opacity: 0) and depends on a script to appear | fix: Visible by default: scope the hidden state under a .js class the script adds, or animate from visible with @starting-style
+  FAIL 67 :156 .sc-label: uppercase tracked 0.08em in a label role | fix: Labels, captions, table heads, nav links and meta are the body face (or the theme's label face), a step smaller, sentence case, untracked
+  REFLEX 64 :157 monospace label voice on .sc-label | fix: Labels in the body face, a step smaller, sentence case; mono only for code and figures
+sloplint: 2 FAIL, 1 REFLEX, 0 WARN across 1 file(s).

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works · Notes docs</title>
+<meta name="description" content="The parts of Notes, what happens to a request, where notes are stored and what Notes never does.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="stylesheet" href="../assets/theme.css">
+<link rel="alternate" type="text/markdown" href="../how-it-works.md" title="This page as Markdown">
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/docs.js" defer></script>
+</head>
+<body data-root="../" data-md="../how-it-works.md">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false"><span class="sr">Menu</span><span class="bars" aria-hidden="true"></span></button>
+    <a class="brand" href="../"><span>Notes</span><span class="badge">Docs</span></a>
+    <button class="search-btn" type="button" aria-haspopup="dialog"><span class="search-icon" aria-hidden="true"></span><span class="search-label">Search docs…</span><kbd>⌘K</kbd></button>
+    <nav class="top-links" aria-label="Site"><a href="https://github.com/Zman2087/My-Skills" rel="noopener">GitHub</a></nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Docs"><nav><div class="nav-group"><p class="nav-title">Start here</p><ul><li><a href="../">Notes</a></li><li><a href="../quickstart/">Quickstart</a></li><li><a href="../how-it-works/" aria-current="page">How it works</a></li></ul></div><div class="nav-group"><p class="nav-title">Guides</p><ul><li><a href="../first-task/">Write, find and change notes</a></li></ul></div><div class="nav-group"><p class="nav-title">Connect</p><ul><li><a href="../api/">Use the API</a></li><li><a href="../api-reference/">API reference</a></li><li><a href="../connect-assistant/">Connect your AI assistant</a></li><li><a href="../mcp-tools/">MCP tools reference</a></li><li><a href="../cli/">CLI reference</a></li></ul></div><div class="nav-group"><p class="nav-title">Run it</p><ul><li><a href="../self-hosting/">Self-hosting</a></li><li><a href="../configuration/">Configuration</a></li></ul></div><div class="nav-group"><p class="nav-title">Help</p><ul><li><a href="../troubleshooting/">Troubleshooting</a></li><li><a href="../faq/">FAQ</a></li><li><a href="../changelog/">Changelog</a></li></ul></div></nav></aside>
+  <main id="main" class="content">
+    <article>
+      <header class="page-head">
+        <div class="eyebrow-row"><p class="eyebrow">Start here</p><div class="page-actions"><button class="copy-page" type="button">Copy page</button><a class="view-md" href="../how-it-works.md">View as Markdown</a></div></div>
+        <h1>How it works</h1>
+        <p class="lede">The parts of Notes, what happens to a request, where notes are stored and what Notes never does.</p>
+      </header>
+      <div class="prose">
+<h2 id="the-parts"><a class="anchor" href="#the-parts" aria-hidden="true" tabindex="-1">#</a>The parts</h2>
+<div class="table"><table><thead><tr><th>Part</th><th>What it is</th><th>Talks to</th></tr></thead><tbody><tr><td>Notes service</td><td>An HTTP API (<code>/v1/notes</code>)</td><td>PostgreSQL</td></tr><tr><td>PostgreSQL</td><td>Where notes are stored</td><td>(nothing)</td></tr><tr><td><code>notes-cli</code></td><td>A command-line client</td><td>The Notes API</td></tr><tr><td>Notes MCP server</td><td>Lets AI assistants use Notes</td><td>The Notes API</td></tr></tbody></table></div>
+<h2 id="what-happens-when-you-create-a-note"><a class="anchor" href="#what-happens-when-you-create-a-note" aria-hidden="true" tabindex="-1">#</a>What happens when you create a note</h2>
+<ol><li>The service checks the request: JSON only, a title of 1–200 characters and a body of at most 10,000 characters.</li><li>It gives the note a time-ordered ID (UUIDv7) and saves it in one SQL statement with parameters, never with text pasted into SQL.</li><li>It answers <code>201 Created</code> with the note. Every response carries an <code>X-Request-ID</code> that also appears in the logs.</li></ol>
+<h2 id="what-it-stores-and-where"><a class="anchor" href="#what-it-stores-and-where" aria-hidden="true" tabindex="-1">#</a>What it stores and where</h2>
+<div class="table"><table><thead><tr><th>Data</th><th>Where</th><th>How long</th></tr></thead><tbody><tr><td>Notes (title, body, created and updated times)</td><td>The <code>notes</code> table in your PostgreSQL</td><td>Until you delete them</td></tr><tr><td>Request logs (method, path, status, timing, request ID)</td><td>Standard output, as JSON lines</td><td>As long as your log system keeps them</td></tr></tbody></table></div>
+<p>Logs never contain note titles or bodies.</p>
+<h2 id="what-it-never-does"><a class="anchor" href="#what-it-never-does" aria-hidden="true" tabindex="-1">#</a>What it never does</h2>
+<ul><li>It never sends your notes anywhere except to the client that asked.</li><li>It never shows stack traces or SQL in an error. Errors are short, standard <a href="../api/#errors">problem details</a>.</li></ul>
+<h2 id="limits"><a class="anchor" href="#limits" aria-hidden="true" tabindex="-1">#</a>Limits</h2>
+<ul><li>Lists return at most 100 notes a page. Use the cursor to read more.</li><li>There is no full-text search yet.</li></ul>
+      </div>
+      <nav class="pager" aria-label="Previous and next"><a class="prev" href="../quickstart/"><span>Previous</span>Quickstart</a><a class="next" href="../first-task/"><span>Next</span>Write, find and change notes</a></nav>
+      <footer class="page-foot"><p>Notes is the example product the My-Skills templates generate. These docs were written with the product-docs skill.</p><p><a href="../llms.txt">llms.txt</a> · <a href="../how-it-works.md">This page as Markdown</a></p></footer>
+    </article>
+  </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-parts">The parts</a></li><li class="l2"><a href="#what-happens-when-you-create-a-note">What happens when you create a note</a></li><li class="l2"><a href="#what-it-stores-and-where">What it stores and where</a></li><li class="l2"><a href="#what-it-never-does">What it never does</a></li><li class="l2"><a href="#limits">Limits</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+</body>
+</html>

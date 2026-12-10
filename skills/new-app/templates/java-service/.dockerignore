@@ -1,0 +1,10 @@
+.git
+.github
+.devcontainer
+.env
+.env.*
+target
+*.md
+docs
+compose.yaml
+Dockerfile

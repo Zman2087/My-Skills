@@ -1,0 +1,5 @@
+# Read by `trivy` when run from the repo root (scripts/security-scan.sh does).
+# node_modules holds third-party sample Dockerfiles that aren't part of this app.
+scan:
+  skip-dirs:
+    - node_modules

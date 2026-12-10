@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect your AI assistant · Notes docs</title>
+<meta name="description" content="Use Notes from Claude Code, Claude Desktop, Cursor or VS Code through the Notes MCP server.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="stylesheet" href="../assets/theme.css">
+<link rel="alternate" type="text/markdown" href="../connect-assistant.md" title="This page as Markdown">
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/docs.js" defer></script>
+</head>
+<body data-root="../" data-md="../connect-assistant.md">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false"><span class="sr">Menu</span><span class="bars" aria-hidden="true"></span></button>
+    <a class="brand" href="../"><span>Notes</span><span class="badge">Docs</span></a>
+    <button class="search-btn" type="button" aria-haspopup="dialog"><span class="search-icon" aria-hidden="true"></span><span class="search-label">Search docs…</span><kbd>⌘K</kbd></button>
+    <nav class="top-links" aria-label="Site"><a href="https://github.com/Zman2087/My-Skills" rel="noopener">GitHub</a></nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Docs"><nav><div class="nav-group"><p class="nav-title">Start here</p><ul><li><a href="../">Notes</a></li><li><a href="../quickstart/">Quickstart</a></li><li><a href="../how-it-works/">How it works</a></li></ul></div><div class="nav-group"><p class="nav-title">Guides</p><ul><li><a href="../first-task/">Write, find and change notes</a></li></ul></div><div class="nav-group"><p class="nav-title">Connect</p><ul><li><a href="../api/">Use the API</a></li><li><a href="../api-reference/">API reference</a></li><li><a href="../connect-assistant/" aria-current="page">Connect your AI assistant</a></li><li><a href="../mcp-tools/">MCP tools reference</a></li><li><a href="../cli/">CLI reference</a></li></ul></div><div class="nav-group"><p class="nav-title">Run it</p><ul><li><a href="../self-hosting/">Self-hosting</a></li><li><a href="../configuration/">Configuration</a></li></ul></div><div class="nav-group"><p class="nav-title">Help</p><ul><li><a href="../troubleshooting/">Troubleshooting</a></li><li><a href="../faq/">FAQ</a></li><li><a href="../changelog/">Changelog</a></li></ul></div></nav></aside>
+  <main id="main" class="content">
+    <article>
+      <header class="page-head">
+        <div class="eyebrow-row"><p class="eyebrow">Connect</p><div class="page-actions"><button class="copy-page" type="button">Copy page</button><a class="view-md" href="../connect-assistant.md">View as Markdown</a></div></div>
+        <h1>Connect your AI assistant</h1>
+        <p class="lede">Use Notes from Claude Code, Claude Desktop, Cursor or VS Code through the Notes MCP server.</p>
+      </header>
+      <div class="prose">
+<p>The Notes MCP server lets your assistant list, read, create, update and delete notes. It runs on your computer, talks only to your Notes API, and can do only what the API token you give it allows. Its tools are listed in the <a href="../mcp-tools/">MCP tools reference</a>.</p>
+<h2 id="add-the-server"><a class="anchor" href="#add-the-server" aria-hidden="true" tabindex="-1">#</a>Add the server</h2>
+<p>Build it once (<code>npm ci &amp;&amp; npm run build</code> in the MCP server's folder), then add it to your assistant. Replace <code>/path/to/notes-mcp</code> with that folder.</p>
+<div class="tabs">
+<div class="tab-list" role="tablist"><button type="button" role="tab" id="tab-1-0" aria-controls="panel-1-0" aria-selected="true" tabindex="0" data-tab="Claude Code">Claude Code</button><button type="button" role="tab" id="tab-1-1" aria-controls="panel-1-1" aria-selected="false" tabindex="-1" data-tab="Claude Desktop">Claude Desktop</button><button type="button" role="tab" id="tab-1-2" aria-controls="panel-1-2" aria-selected="false" tabindex="-1" data-tab="Cursor">Cursor</button><button type="button" role="tab" id="tab-1-3" aria-controls="panel-1-3" aria-selected="false" tabindex="-1" data-tab="VS Code">VS Code</button></div>
+<div class="tab-panel" role="tabpanel" id="panel-1-0" aria-labelledby="tab-1-0" data-tab="Claude Code"><p class="tab-name">Claude Code</p><div class="code" data-lang="bash"><pre><code>claude mcp add --transport stdio --env NOTES_API_URL=http://localhost:8080 notes -- node /path/to/notes-mcp/dist/main.js</code></pre></div></div>
+<div class="tab-panel" role="tabpanel" id="panel-1-1" aria-labelledby="tab-1-1" data-tab="Claude Desktop"><p class="tab-name">Claude Desktop</p><p>Open <strong>Settings › Developer › Edit Config</strong>, add this, then restart Claude Desktop:</p>
+<div class="code" data-lang="json"><pre><code>{ &quot;mcpServers&quot;: { &quot;notes&quot;: { &quot;command&quot;: &quot;node&quot;, &quot;args&quot;: [&quot;/path/to/notes-mcp/dist/main.js&quot;], &quot;env&quot;: { &quot;NOTES_API_URL&quot;: &quot;http://localhost:8080&quot; } } } }</code></pre></div></div>
+<div class="tab-panel" role="tabpanel" id="panel-1-2" aria-labelledby="tab-1-2" data-tab="Cursor"><p class="tab-name">Cursor</p><p>Add the same <code>mcpServers</code> entry to <code>~/.cursor/mcp.json</code>, then turn <strong>notes</strong> on under <strong>Settings › MCP</strong>.</p></div>
+<div class="tab-panel" role="tabpanel" id="panel-1-3" aria-labelledby="tab-1-3" data-tab="VS Code"><p class="tab-name">VS Code</p><p>Add it to <code>.vscode/mcp.json</code> under <code>&quot;servers&quot;</code>, with the same <code>command</code>, <code>args</code> and <code>env</code>.</p></div>
+</div>
+<h2 id="check-it-works"><a class="anchor" href="#check-it-works" aria-hidden="true" tabindex="-1">#</a>Check it works</h2>
+<p>Ask: &quot;What are my latest notes?&quot; Your assistant should call <code>list_notes</code> and answer from your notes.</p>
+<div class="callout warning" role="note"><p class="callout-title">Deleting and overwriting</p><p><code>update_note</code> and <code>delete_note</code> are marked <strong>destructive</strong>, so good clients ask you before running them. If you set <code>NOTES_API_TOKEN</code>, use a token that allows only what you want the assistant to do.</p></div>
+      </div>
+      <nav class="pager" aria-label="Previous and next"><a class="prev" href="../api-reference/"><span>Previous</span>API reference</a><a class="next" href="../mcp-tools/"><span>Next</span>MCP tools reference</a></nav>
+      <footer class="page-foot"><p>Notes is the example product the My-Skills templates generate. These docs were written with the product-docs skill.</p><p><a href="../llms.txt">llms.txt</a> · <a href="../connect-assistant.md">This page as Markdown</a></p></footer>
+    </article>
+  </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#add-the-server">Add the server</a></li><li class="l2"><a href="#check-it-works">Check it works</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+</body>
+</html>

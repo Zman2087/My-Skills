@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SpotBugs + find-sec-bugs suppressions. Every entry needs a reason. -->
+<FindBugsFilter>
+    <!-- Constructor-injected collaborators (DataSource, repositories, Clock) are shared beans by design;
+         copying them defensively would break dependency injection. -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- X-Request-ID is echoed only after matching [A-Za-z0-9._-]{1,128}, so CR/LF can't reach the header. -->
+    <Match>
+        <Class name="~.*\.http\.RequestIdFilter"/>
+        <Bug pattern="HRS_REQUEST_PARAMETER_TO_HTTP_HEADER"/>
+    </Match>
+</FindBugsFilter>

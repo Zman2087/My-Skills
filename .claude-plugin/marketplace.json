@@ -1,0 +1,7 @@
+{
+  "name": "my-skills",
+  "owner": { "name": "My-Skills" },
+  "plugins": [
+    { "name": "my-skills", "source": "./", "description": "The full skill set, the same one install.sh links into every agent." }
+  ]
+}

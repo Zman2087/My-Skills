@@ -1,0 +1,159 @@
+before/css/style.css
+  FAIL 2a :59 purple-to-blue gradient text on .gradient-text | fix: One anchor hue, solid ink
+  FAIL 2a :95 purple-to-blue gradient on .btn-primary | fix: One anchor hue; drop the gradient
+  FAIL 2a :158 purple-to-blue gradient text on .logo span
+  FAIL 2a :396 purple-to-blue gradient on .feature-icon
+  FAIL 2a :424 purple-to-blue gradient text on .stat-number
+  FAIL 2a :540 purple-to-blue gradient on .popular-tag
+  FAIL 2a :581 purple-to-blue gradient on .avatar
+  FAIL 6a :182 hero sized in vh: min-height: 100vh on .hero | fix: dvh or svh
+  FAIL 7a :96 pure #fff: color: #fff (.btn-primary) | fix: Tint the base toward the anchor hue
+  FAIL 7a :108 pure #fff: color: #fff (.btn-secondary)
+  FAIL 7a :176 pure #fff: color: #fff (.nav-links a:hover)
+  FAIL 7a :263 pure #fff: color: #fff (.hero-title)
+  FAIL 7a :368 pure #fff: color: #fff (.section-title)
+  FAIL 7a :403 pure #fff: color: #fff (.feature-card h3)
+  FAIL 7a :472 pure #fff: color: #fff (.menu-card h4)
+  FAIL 7a :519 pure #fff: color: #fff (.pricing-card h3)
+  FAIL 7a :527 pure #fff: color: #fff (.pricing-price)
+  FAIL 7a :607 pure #fff: color: #fff (.visit-card h3)
+  FAIL 7a :634 pure #fff: color: #fff (.newsletter-card h3)
+  FAIL 7a :654 pure #fff: color: #fff (.newsletter-form input)
+  FAIL 7a :678 pure #fff: color: #fff (.footer h4)
+  FAIL 7a :695 pure #fff: color: #fff (.footer a:hover)
+  FAIL 10a :42 transition: all on a | fix: List the transitioned properties explicitly
+  FAIL 10a :71 transition: all on .glass
+  FAIL 10a :91 transition: all on .btn
+  FAIL 10a :134 transition: all on .navbar
+  FAIL 10a :333 @keyframes wheel animates top | fix: Animate transform or opacity instead
+  FAIL 10a :334 @keyframes wheel animates top
+  FAIL 10a :657 transition: all on .newsletter-form input
+  FAIL 10a :722 transition: all on .fade-up
+  FAIL 20 :1 no Hallmark stamp on the first non-empty line of any CSS | fix: The stamp comment is line 1 of the CSS; only @charset may precede it
+  FAIL 27 :235 motion present, no prefers-reduced-motion block | fix: Add a prefers-reduced-motion fallback
+  FAIL 34 :36 overflow-x: hidden on body (breaks sticky) | fix: Use overflow-x: clip on both html and body, never hidden
+  FAIL 34 :127 width: 100vw on .navbar (scrollbar overflow) | fix: width: 100% with container padding
+  FAIL 39a :660 focus state via border on .newsletter-form input:focus | fix: Focus ring via outline, not border
+  FAIL 48 :32 font-family literal "'Inter', system-ui, -apple-system, …" on body | fix: Lift the value into the token block
+  FAIL 48 :58 colour literal #a855f7 outside tokens (background on .gradient-text)
+  FAIL 48 :58 colour literal #3b82f6 outside tokens (background on .gradient-text)
+  FAIL 48 :77 colour literal rgba(139, 92, 246, 0.5) outside tokens (border-color on .glass:hover)
+  FAIL 48 :95 colour literal #8b5cf6 outside tokens (background on .btn-primary)
+  FAIL 48 :95 colour literal #3b82f6 outside tokens (background on .btn-primary)
+  FAIL 48 :96 colour literal #fff outside tokens (color on .btn-primary)
+  FAIL 48 :97 colour literal rgba(139, 92, 246, 0.45) outside tokens (box-shadow on .btn-primary)
+  FAIL 48 :102 colour literal rgba(139, 92, 246, 0.7) outside tokens (box-shadow on .btn-primary:hover)
+  FAIL 48 :108 colour literal #fff outside tokens (color on .btn-secondary)
+  FAIL 48 :113 colour literal rgba(255, 255, 255, 0.12) outside tokens (background on .btn-secondary:hover)
+  FAIL 48 :130 colour literal rgba(15, 15, 26, 0.55) outside tokens (background on .navbar)
+  FAIL 48 :139 colour literal rgba(15, 15, 26, 0.85) outside tokens (background on .navbar.scrolled)
+  FAIL 48 :157 colour literal #a855f7 outside tokens (background on .logo span)
+  FAIL 48 :157 colour literal #3b82f6 outside tokens (background on .logo span)
+  FAIL 48 :176 colour literal #fff outside tokens (color on .nav-links a:hover)
+  FAIL 48 :206 colour literal rgba(0, 0, 0, 0.65) outside tokens (background on .hero-overlay)
+  FAIL 48 :220 colour literal #7c3aed outside tokens (background on .blob-1)
+  FAIL 48 :228 colour literal #2563eb outside tokens (background on .blob-2)
+  FAIL 48 :249 colour literal #c4b5fd outside tokens (color on .eyebrow)
+  FAIL 48 :250 colour literal rgba(139, 92, 246, 0.12) outside tokens (background on .eyebrow)
+  FAIL 48 :251 colour literal rgba(139, 92, 246, 0.35) outside tokens (border on .eyebrow)
+  FAIL 48 :263 colour literal #fff outside tokens (color on .hero-title)
+  FAIL 48 :368 colour literal #fff outside tokens (color on .section-title)
+  FAIL 48 :396 colour literal rgba(139, 92, 246, 0.25) outside tokens (background on .feature-icon)
+  FAIL 48 :396 colour literal rgba(59, 130, 246, 0.25) outside tokens (background on .feature-icon)
+  FAIL 48 :403 colour literal #fff outside tokens (color on .feature-card h3)
+  FAIL 48 :423 colour literal #a855f7 outside tokens (background on .stat-number)
+  FAIL 48 :423 colour literal #3b82f6 outside tokens (background on .stat-number)
+  FAIL 48 :472 colour literal #fff outside tokens (color on .menu-card h4)
+  FAIL 48 :484 colour literal #c4b5fd outside tokens (color on .price)
+  FAIL 48 :508 colour literal rgba(139, 92, 246, 0.6) outside tokens (border-color on .pricing-card.featured)
+  FAIL 48 :519 colour literal #fff outside tokens (color on .pricing-card h3)
+  FAIL 48 :527 colour literal #fff outside tokens (color on .pricing-price)
+  FAIL 48 :540 colour literal #8b5cf6 outside tokens (background on .popular-tag)
+  FAIL 48 :540 colour literal #3b82f6 outside tokens (background on .popular-tag)
+  FAIL 48 :561 colour literal #facc15 outside tokens (color on .stars)
+  FAIL 48 :581 colour literal #8b5cf6 outside tokens (background on .avatar)
+  FAIL 48 :581 colour literal #3b82f6 outside tokens (background on .avatar)
+  FAIL 48 :607 colour literal #fff outside tokens (color on .visit-card h3)
+  FAIL 48 :634 colour literal #fff outside tokens (color on .newsletter-card h3)
+  FAIL 48 :653 colour literal rgba(255, 255, 255, 0.05) outside tokens (background on .newsletter-form input)
+  FAIL 48 :654 colour literal #fff outside tokens (color on .newsletter-form input)
+  FAIL 48 :662 colour literal rgba(139, 92, 246, 0.4) outside tokens (box-shadow on .newsletter-form input:focus)
+  FAIL 48 :678 colour literal #fff outside tokens (color on .footer h4)
+  FAIL 48 :695 colour literal #fff outside tokens (color on .footer a:hover)
+  FAIL 50 :437 bare 1fr track holds images (.menu-layout) | fix: Use minmax(0, 1fr) for image tracks
+  FAIL 50 :740 bare 1fr track holds images (.features-grid, .testimonials-grid, .visit-grid, .menu-layout)
+  FAIL 62 :720 .fade-up is hidden at rest (opacity: 0) and depends on a script to appear | fix: Visible by default: scope the hidden state under a .js class the script adds, or animate from visible with @starting-style
+  FAIL 67 :243 .eyebrow: uppercase tracked 0.18em at 13px in a label role | fix: Labels, captions, table heads, nav links and meta are the body face (or the theme's label face), a step smaller, sentence case, untracked
+  FAIL 67 :297 .scroll-indicator: uppercase tracked 0.15em at 12px in a label role
+  FAIL 67 :353 .section-counter: letter-spaced tracked 0.2em at 14px in a label role
+  FAIL 67 :535 .popular-tag: uppercase tracked 0.12em at 12px in a label role
+  REFLEX 24b :85 padding: 14px 32px (off the 4px scale) on .btn | fix: Use the 4px spacing scale
+  REFLEX 24b :118 padding: 10px 22px (off the 4px scale) on .btn-sm
+  REFLEX 24b :129 padding: 18px 0 (off the 4px scale) on .navbar
+  REFLEX 24b :252 padding: 6px 16px (off the 4px scale) on .eyebrow
+  REFLEX 24b :305 gap: 10px (off the 4px scale) on .scroll-indicator
+  REFLEX 24b :545 padding: 6px 14px (off the 4px scale) on .popular-tag
+  REFLEX 24b :628 padding: 6px 0 (off the 4px scale) on .hours li
+  REFLEX 24b :650 padding: 14px 20px (off the 4px scale) on .newsletter-form input
+  REFLEX 26b :1 no :active styling anywhere | fix: All eight states; guard: not a form control, no aria-disabled anywhere
+  REFLEX 26b :1 no :disabled styling anywhere
+  REFLEX 38iii :57 accented word inside a heading (.gradient-text) | fix: Set the whole head one way: a line break, a second line at a second size, or the whole head in the accent. Guard: the theme names the coloured word as its signature and it appears once on the page, in the hero
+  WARN 3 :379 3 equal icon-tile columns on .features-grid | fix: Vary column widths or drop the icon tiles
+  WARN 11 :101 hover scale(1.05) on 2 selectors | fix: One hover signal per element
+  WARN 29 :68 glass panel: backdrop-filter blur over a translucent white on .glass | fix: Solid or grained surface; elevation by lightness
+  WARN 29 :76 chromatic zero-offset glow (blur 40px) on .glass:hover | fix: Shadows carry offset and blur in a neutral; colour is not depth
+  WARN 29 :97 chromatic zero-offset glow (blur 24px) on .btn-primary
+  WARN 29 :102 chromatic zero-offset glow (blur 40px) on .btn-primary:hover
+  WARN 29 :109 glass panel: backdrop-filter blur over a translucent white on .btn-secondary
+  WARN 29 :131 glass panel: backdrop-filter blur over a translucent black on .navbar
+  WARN 29 :294 glass panel: backdrop-filter blur over a translucent white on .badge
+  WARN 29 :509 chromatic zero-offset glow (blur 40px) on .pricing-card.featured
+  WARN 41 :344 dark surface (L 21%) on .section-alt sets no text colour | fix: Swap text to paper in the same rule
+  WARN 74 :7 default Tailwind palette #8b5cf6 on --primary | fix: Mix the colour for this page in OKLCH; a stock swatch is the AI look
+  WARN 74 :9 default Tailwind palette #3b82f6 on --secondary
+  WARN F6 :421 numeric selector .stat-number at display size without tabular figures | fix: Add font-variant-numeric: tabular-nums
+  WARN F6 :524 numeric selector .pricing-price at display size without tabular figures
+  WARN F15 :1 4 different column gaps across multi-column sections (28px, 24px, 32px, 40px) | fix: One column gap for every multi-column section
+before/index.html
+  FAIL 19 :6 buzzword "Elevate" | fix: Say what the product does, in its own nouns
+  FAIL 19 :38 dash "—" in copy | fix: A comma, a colon, a full stop or parentheses; never a dash
+  FAIL 19 :39 buzzword "seamlessly"
+  FAIL 19 :74 buzzword "unlock"
+  FAIL 19 :172 buzzword "game-changer"
+  FAIL 19 :177 buzzword "elevated"
+  FAIL 30a :15 emoji in <a> "☕ Fernhill" | fix: One icon library, a custom SVG, or the word alone
+  FAIL 30a :37 text opens with an emoji: "✨ Specialty Coffee Roasters"
+  FAIL 30a :45 text opens with an emoji: "🌱 Ethically Sourced"
+  FAIL 30a :67 emoji icon "☕" in <div class="feature-icon"> | fix: One icon library or custom SVG
+  FAIL 30a :72 emoji icon "🌱" in <div class="feature-icon">
+  FAIL 30a :77 emoji icon "💛" in <div class="feature-icon">
+  FAIL 30a :118 emoji icon "☕" in <span class="menu-emoji">
+  FAIL 30a :119 emoji icon "🥛" in <span class="menu-emoji">
+  FAIL 30a :120 emoji icon "☕" in <span class="menu-emoji">
+  FAIL 30a :121 emoji icon "🖤" in <span class="menu-emoji">
+  FAIL 30a :122 emoji icon "💧" in <span class="menu-emoji">
+  FAIL 30a :123 emoji icon "🍵" in <span class="menu-emoji">
+  FAIL 30a :124 emoji icon "🍌" in <span class="menu-emoji">
+  FAIL 30a :125 emoji icon "🍞" in <span class="menu-emoji">
+  FAIL 30a :143 emoji icon "🫘" in <span class="pricing-icon">
+  FAIL 30a :151 emoji icon "🛍️" in <span class="pricing-icon">
+  FAIL 30a :199 emoji in <h3> "📍 Location"
+  FAIL 30a :201 emoji in <h3> "🕐 Opening Hours"
+  FAIL 30a :207 emoji in <h3> "📞 Contact"
+  FAIL 30a :211 emoji in <h3> "Join the Fernhill Family ✨"
+  FAIL 30a :226 emoji in <a> "☕ Fernhill"
+  FAIL 54 :37 eyebrow "✨ Specialty Coffee Roasters" before <h1> | fix: Cut it; the heading already says this (craft.md § 7 has twelve other openings)
+  FAIL 54 :61 eyebrow "Why Fernhill" before <h2>
+  FAIL 54 :109 eyebrow "Our Menu" before <h2>
+  FAIL 54 :137 eyebrow "Take It Home" before <h2>
+  FAIL 54 :166 eyebrow "Testimonials" before <h2>
+  FAIL 54 :194 eyebrow "Visit Us" before <h2>
+  WARN 19 :243 template footer line: "All rights reserved" | fix: A stock line with no legal effect; cut it unless the owner wants it
+  WARN 58 :1 452 visible words on the page (450 at most) | fix: Cut copy: one idea per screen, sections become objects
+  WARN 58 :38 h1 runs 8 words ("Elevate Your Mornings One Cup at a Time") | fix: Seven words or fewer, 50 characters or fewer
+  WARN 58 :39 hero paragraph runs 28 words | fix: One sentence, twelve words or fewer
+  WARN F1 :63 straight quote in prose x6 (first: than a drink — it's an experienc) | fix: Use typographic quotes: “ ” ’
+  WARN F4 :42 two filled buttons side by side in the hero: "Order Ahead" and "Explore Menu" | fix: One filled primary per screen; the second action is outlined or a typographic link
+  WARN F21 :118 h2 is followed by h4 ("Espresso") | fix: Step heading levels one at a time; size a head with CSS, never with its level
+sloplint: 121 FAIL, 11 REFLEX, 23 WARN across 1 file(s).
+render tier not run: no puppeteer-core found locally, globally or via HALLMARK_PUPPETEER

@@ -1,0 +1,18 @@
+# Same in every template: secrets, SAST, dependency CVEs and container config, on every push, PR and nightly.
+name: security
+on:
+  push: { branches: [main] }
+  pull_request:
+  schedule: [{ cron: "17 3 * * *" }]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Renovate updates the SHA
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: Security scan
+        run: STRICT=1 bash scripts/security-scan.sh .

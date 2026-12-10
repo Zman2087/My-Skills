@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+*.log
+.env*
+*api-key*
+
+# Raw image-generation output for the engine demo (kept locally; the page uses the exported assets).
+examples/04-exploded-engine/assets/raw/

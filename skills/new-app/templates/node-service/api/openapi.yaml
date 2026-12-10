@@ -1,0 +1,185 @@
+openapi: 3.1.0
+info:
+  title: "{{APP_NAME}}"
+  version: 0.1.0
+  description: Notes service. Errors are RFC 9457 problem details (application/problem+json).
+servers:
+  - url: http://localhost:8080
+paths:
+  /healthz:
+    get:
+      summary: Liveness (no dependency checks)
+      operationId: healthz
+      responses:
+        "200": { $ref: "#/components/responses/Status" }
+  /readyz:
+    get:
+      summary: Readiness (database answers within 2s)
+      operationId: readyz
+      responses:
+        "200": { $ref: "#/components/responses/Status" }
+        "503": { $ref: "#/components/responses/Problem" }
+  /version:
+    get:
+      summary: Build version
+      operationId: version
+      responses:
+        "200":
+          description: Version and commit
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [version, commit]
+                properties:
+                  version: { type: string, examples: ["0.0.0-dev"] }
+                  commit: { type: string, examples: ["unknown"] }
+  /v1/notes:
+    get:
+      summary: List notes, newest first
+      operationId: listNotes
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - name: cursor
+          in: query
+          description: Opaque cursor from a previous page's next_cursor.
+          schema: { type: string, maxLength: 512 }
+      responses:
+        "200":
+          description: A page of notes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NotePage" }
+        "422": { $ref: "#/components/responses/ValidationProblem" }
+    post:
+      summary: Create a note
+      operationId: createNote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NoteCreate" }
+      responses:
+        "201":
+          description: Created
+          headers:
+            Location:
+              schema: { type: string, examples: ["/v1/notes/01890a5d-ac96-774b-bcce-b302099a8057"] }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Note" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "413": { $ref: "#/components/responses/Problem" }
+        "415": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/ValidationProblem" }
+  /v1/notes/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      summary: Get a note
+      operationId: getNote
+      responses:
+        "200":
+          description: The note
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Note" }
+        "404": { $ref: "#/components/responses/Problem" }
+    patch:
+      summary: Update a note's title and/or body
+      operationId: updateNote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NotePatch" }
+      responses:
+        "200":
+          description: The updated note
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Note" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/ValidationProblem" }
+    delete:
+      summary: Delete a note
+      operationId: deleteNote
+      responses:
+        "204": { description: Deleted }
+        "404": { $ref: "#/components/responses/Problem" }
+components:
+  schemas:
+    Note:
+      type: object
+      required: [id, title, body, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid, description: UUIDv7 }
+        title: { type: string, minLength: 1, maxLength: 200 }
+        body: { type: string, maxLength: 10000 }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    NoteCreate:
+      type: object
+      additionalProperties: false
+      required: [title]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200, description: Must not be blank. }
+        body: { type: string, maxLength: 10000, default: "" }
+    NotePatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200, description: Must not be blank. }
+        body: { type: string, maxLength: 10000 }
+    NotePage:
+      type: object
+      required: [items, next_cursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Note" }
+        next_cursor: { type: ["string", "null"] }
+    Problem:
+      type: object
+      required: [type, title, status, detail, instance]
+      properties:
+        type: { type: string, examples: ["about:blank", "https://example.com/problems/validation-error"] }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string, description: Request path }
+        errors:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field: { type: string }
+              message: { type: string }
+  responses:
+    Status:
+      description: OK
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [status]
+            properties:
+              status: { type: string, const: ok }
+    Problem:
+      description: Error
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    ValidationProblem:
+      description: Validation failed; `errors` lists each field.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }

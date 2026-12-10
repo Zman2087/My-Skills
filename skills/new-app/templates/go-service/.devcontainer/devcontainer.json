@@ -1,0 +1,14 @@
+{
+  "name": "{{APP_NAME}}",
+  "image": "mcr.microsoft.com/devcontainers/go:1.26",
+  "features": {},
+  "customizations": {
+    "vscode": {
+      "extensions": ["golang.go"],
+      "settings": {
+        "go.lintTool": "golangci-lint",
+        "go.toolsManagement.autoUpdate": false
+      }
+    }
+  }
+}

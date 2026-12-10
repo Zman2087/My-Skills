@@ -1,0 +1,20 @@
+# Runs the server in HTTP mode in a container: `docker compose up -d --build`, then point a client at
+# http://127.0.0.1:${APP_PORT:-8081}/mcp with `Authorization: Bearer $MCP_HTTP_TOKEN`.
+# stdio mode needs no compose: the MCP client starts the process itself (see README).
+services:
+  mcp:
+    build: .
+    image: {{APP_NAME}}:dev
+    env_file: .env
+    environment:
+      MCP_TRANSPORT: http
+      MCP_HTTP_HOST: 0.0.0.0 # inside the container; the port is published on 127.0.0.1 only
+      PORT: "8080"
+      # A notes service running on the host (e.g. `make run` in a service template).
+      NOTES_API_URL: ${COMPOSE_NOTES_API_URL:-http://host.docker.internal:8080}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["127.0.0.1:${APP_PORT:-8081}:8080"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

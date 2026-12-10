@@ -1,0 +1,13 @@
+# The production image locally: `make docker-build && docker compose up -d`, then http://localhost:3000.
+# nginx serves the bundle and proxies /v1 to API_UPSTREAM (default: an API running on the host).
+services:
+  web:
+    build: .
+    image: {{APP_NAME}}:dev
+    environment:
+      API_UPSTREAM: ${API_UPSTREAM:-http://host.docker.internal:8080}
+    ports: ["127.0.0.1:${WEB_PORT:-3000}:8080"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

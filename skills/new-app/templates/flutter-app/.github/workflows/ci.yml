@@ -1,0 +1,43 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (Renovate keeps the SHA current)
+        with: { persist-credentials: false }
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0 (Renovate keeps the SHA current)
+        with:
+          channel: stable
+          flutter-version: 3.44.4 # the SDK the lockfile was made with; bump with the pubspec `flutter:` floor
+          cache: true
+      - name: Public build config (no secrets: the values ship inside the app)
+        run: cp .env.example .env && sed -i 's#^API_URL=.*#API_URL=https://api.example.com#' .env
+      - run: make setup lint test
+      - name: Release web build (compile check)
+        run: make build
+  android:
+    # Compiles a release app bundle with a throwaway debug signature, to catch Gradle/manifest breakage.
+    # Store signing happens in a separate release workflow with the keystore from the secret store.
+    runs-on: ubuntu-latest
+    needs: check
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (Renovate keeps the SHA current)
+        with: { persist-credentials: false }
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0 (Renovate keeps the SHA current)
+        with:
+          channel: stable
+          flutter-version: 3.44.4 # the SDK the lockfile was made with; bump with the pubspec `flutter:` floor
+          cache: true
+      - run: cp .env.example .env && sed -i 's#^API_URL=.*#API_URL=https://api.example.com#' .env
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter build appbundle --release --dart-define-from-file=.env

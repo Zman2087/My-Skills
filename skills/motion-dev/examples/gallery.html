@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion recipes gallery</title>
+<!-- Test page for references/recipes.md. Open it from this folder (file:// works) or run scripts/verify-gallery.mjs. -->
+<style>
+  :root { --ink: #1d1c1a; --paper: #f6f3ee; --line: #d9d3c8; --accent: #c4462b; --muted: #6b665e; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font: 17px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--paper); }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  header.top { padding: 12vh 6vw 6vh; max-width: 60rem; }
+  header.top h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.05; margin: 0 0 .5rem; letter-spacing: -.02em; }
+  header.top p { color: var(--muted); max-width: 40rem; margin: 0; }
+  section.demo { padding: 10vh 6vw; border-top: 1px solid var(--line); position: relative; background: var(--paper); }
+  section.demo > h2 { font-size: 1.05rem; margin: 0 0 1.5rem; color: var(--muted); font-weight: 600; }
+  .row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1.2rem 1.3rem; min-width: 9rem; }
+  button, .btn { font: inherit; padding: .7rem 1.1rem; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; text-decoration: none; display: inline-block; }
+  button.ghost { background: transparent; color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  /* 3 scroll-linked */
+  .progress { position: fixed; inset: 0 0 auto; height: 4px; background: var(--accent); transform-origin: left; z-index: 10; }
+  .parallax { min-height: 70vh; overflow: hidden; }
+  .parallax .layer { position: absolute; border-radius: 50%; }
+  .parallax .l1 { width: 22vw; height: 22vw; left: 8vw; top: 20%; background: #e8c9a6; }
+  .parallax .l2 { width: 12vw; height: 12vw; right: 14vw; top: 35%; background: #c9d6c3; }
+  .parallax .copy { position: relative; max-width: 30rem; }
+  .pin-stage { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .pin-card { width: 11rem; height: 14rem; border-radius: 16px; background: #fff; border: 1px solid var(--line); padding: 1rem; display: flex; align-items: end; font-weight: 600; }
+  [data-recipe=pin].is-pinned { height: 260svh; padding: 0; }
+  [data-recipe=pin].is-pinned .pin-sticky { position: sticky; top: 0; height: 100svh; display: grid; place-items: center; }
+  [data-recipe=pin].is-pinned .pin-stage { position: relative; width: 11rem; height: 14rem; }
+  [data-recipe=pin].is-pinned .pin-card { position: absolute; inset: 0; }
+  [data-recipe=pin].is-pinned > h2 { position: absolute; top: 10vh; left: 6vw; z-index: 1; }
+  [data-recipe=pin].is-pinned + section { margin-top: -30svh; } /* the next section overlaps the fold-back */
+
+  /* 5 drag */
+  .bounds { height: 220px; border: 1px dashed var(--line); border-radius: 16px; display: grid; place-items: center; }
+  .handle { width: 96px; height: 96px; border-radius: 20px; background: var(--accent); touch-action: none; cursor: grab; }
+
+  /* 6 pointer */
+  .pointer-panel { height: 260px; border-radius: 16px; background: #fff; border: 1px solid var(--line); position: relative; overflow: hidden; display: grid; place-items: center; }
+  .follower { position: absolute; left: -20px; top: -20px; width: 40px; height: 40px; border-radius: 50%; background: var(--accent); opacity: 0; pointer-events: none; mix-blend-mode: multiply; }
+
+  /* 7 values */
+  .dial { width: 200px; height: 110px; position: relative; border-radius: 200px 200px 0 0; background: #fff; border: 1px solid var(--line); overflow: hidden; }
+  .needle { position: absolute; left: calc(50% - 2px); bottom: 0; width: 4px; height: 92px; background: var(--ink); transform-origin: 50% 100%; border-radius: 2px; }
+
+  /* 8 layout */
+  .layout-list { list-style: none; padding: 0; margin: 0 0 1.5rem; display: flex; flex-direction: column; gap: .5rem; max-width: 22rem; }
+  .layout-list li { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: .7rem 1rem; }
+  .segments { display: inline-flex; gap: .25rem; padding: .25rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
+  .segments button { position: relative; background: transparent; color: var(--ink); border: 0; }
+  .segments .indicator { position: absolute; inset: 0; border-radius: 999px; background: #efe6da; z-index: -1; }
+  .segments button { z-index: 0; isolation: isolate; }
+
+  /* 9 view */
+  .view-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 10rem)); gap: 1rem; margin-top: 1rem; }
+  .view-grid.is-list { grid-template-columns: minmax(0, 32rem); }
+  .view-grid .card { height: 7rem; }
+  .view-grid.is-list .card { height: 3.5rem; }
+
+  /* 10 presence */
+  dialog { border: 0; padding: 0; background: transparent; }
+  dialog::backdrop { background: rgb(29 28 26 / .4); }
+  .panel { background: #fff; border-radius: 18px; padding: 1.6rem; width: min(26rem, 90vw); }
+  details { max-width: 32rem; border-bottom: 1px solid var(--line); padding: .8rem 0; }
+  summary { cursor: pointer; font-weight: 600; }
+
+  /* 11 svg */
+  svg.draw { width: min(420px, 100%); height: auto; }
+  svg.draw path { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* 12 text */
+  .headline { font-size: clamp(2rem, 6vw, 4.2rem); line-height: 1.05; letter-spacing: -.02em; margin: 0; max-width: 16ch; }
+  .split-mask { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+  .split-word { display: inline-block; }
+
+  /* 13 numbers */
+  .stat { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* 14 ticker */
+  .ticker { overflow-x: auto; }
+  .ticker.is-running { overflow: hidden; }
+  .ticker-track { display: flex; width: max-content; list-style: none; margin: 0; padding: 0; }
+  .ticker:not(.is-running) .ticker-track { flex-wrap: wrap; width: auto; row-gap: .5rem; }
+  .ticker-track li { padding-right: 1rem; }
+  .ticker-track li span { display: block; padding: .8rem 1.2rem; background: #fff; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
+
+  /* 15 coverflow */
+  .cover-track { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: 1rem calc(50% - 7rem); }
+  .cover-item { flex: 0 0 14rem; height: 18rem; scroll-snap-align: center; border-radius: 18px; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; font-weight: 600; }
+  .is-3d .cover-track { perspective: 900px; }
+
+  /* 16 curtain */
+  .curtain-frame { position: relative; overflow: hidden; border-radius: 16px; border: 1px solid var(--line); background: #fff; min-height: 220px; }
+  .curtain-frame [data-page] { padding: 1.5rem; }
+  .curtain { position: absolute; inset: 0; background: var(--ink); transform: scaleX(0); }
+
+  /* 17 tilt */
+  .tilt-wrap { perspective: 800px; }
+  .tilt-card { width: 16rem; height: 20rem; border-radius: 18px; background: linear-gradient(160deg, #fff, #efe6da); border: 1px solid var(--line); display: grid; place-items: center; font-weight: 600; }
+
+  /* 18 loading */
+  .dots { display: inline-flex; gap: .4rem; align-items: center; }
+  .dots span[data-dot] { width: 10px; height: 10px; border-radius: 50%; background: var(--ink); display: block; }
+  .meter { width: min(28rem, 100%); height: 10px; border-radius: 99px; background: #e6e0d6; overflow: hidden; margin: 1rem 0; }
+  .meter > div { height: 100%; background: var(--accent); transform-origin: left; }
+  footer { padding: 20vh 6vw; color: var(--muted); }
+</style>
+<script src="../vendor/motion/motion.js" defer></script>
+<script src="../scroll-smooth.js" defer></script>
+<script src="recipes.js" defer></script>
+</head>
+<body>
+<div class="progress" data-scroll-progress hidden></div>
+
+<header class="top">
+  <h1>Motion recipes</h1>
+  <p>One working section per technique group in the examples catalogue. Turn JavaScript off or set reduced motion and every section still reads as finished.</p>
+</header>
+
+<section class="demo" data-recipe="sequence" id="sequence">
+  <h2>1. Sequence and stagger</h2>
+  <h3 data-seq-title data-probe>A short timeline</h3>
+  <div class="row">
+    <div class="card" data-seq-item>One</div><div class="card" data-seq-item>Two</div><div class="card" data-seq-item>Three</div><div class="card" data-seq-item>Four</div>
+  </div>
+  <p><button class="ghost" data-replay>Replay</button></p>
+</section>
+
+<section class="demo" data-recipe="reveal" id="reveal">
+  <h2>2. Scroll-triggered reveal</h2>
+  <div class="row" data-reveal-group>
+    <div class="card" data-reveal data-probe>Fades up</div><div class="card" data-reveal>once, when</div><div class="card" data-reveal>30% is in view</div>
+  </div>
+</section>
+
+<section class="demo parallax" data-recipe="parallax" id="parallax">
+  <h2>3b. Parallax</h2>
+  <div class="layer l1" data-speed="1" data-probe></div>
+  <div class="layer l2" data-speed="-0.6"></div>
+  <p class="copy">Two shapes drift at different rates while this section crosses the viewport.</p>
+</section>
+
+<section class="demo" data-recipe="pin" id="pin">
+  <h2>3c. Pinned open, hold, fold back</h2>
+  <div class="pin-sticky">
+    <div class="pin-stage">
+      <div class="pin-card" data-pin-card>Plan</div><div class="pin-card" data-pin-card data-probe>Build</div><div class="pin-card" data-pin-card>Ship</div>
+    </div>
+  </div>
+</section>
+
+<section class="demo" data-recipe="gestures" id="gestures">
+  <h2>4. Hover and press</h2>
+  <div class="row">
+    <button data-lift data-press data-probe>Hover or press me</button>
+    <div class="card" data-lift tabindex="0">Lifts on hover</div>
+  </div>
+</section>
+
+<section class="demo" data-recipe="drag" id="drag">
+  <h2>5. Drag</h2>
+  <div class="bounds" data-drag-bounds><div class="handle" data-drag data-probe aria-label="Draggable square" role="img"></div></div>
+</section>
+
+<section class="demo" data-recipe="pointer" id="pointer">
+  <h2>6. Pointer follow and magnetic button</h2>
+  <div class="pointer-panel">
+    <div class="follower" data-follower data-probe aria-hidden="true"></div>
+    <button data-magnetic>Magnetic</button>
+  </div>
+</section>
+
+<section class="demo" data-recipe="values" id="values">
+  <h2>7. Motion values and springs</h2>
+  <div class="dial"><div class="needle" data-needle data-probe></div></div>
+  <p><label>Level <input type="range" min="0" max="100" value="50"></label> <output>50</output></p>
+</section>
+
+<section class="demo" data-recipe="layout" id="layout">
+  <h2>8. Layout and shared layout</h2>
+  <ul class="layout-list" data-layout-list>
+    <li data-layout data-probe>First</li><li data-layout>Second</li><li data-layout>Third</li><li data-layout>Fourth</li>
+  </ul>
+  <p><button class="ghost" data-reverse>Reverse order</button></p>
+  <div class="segments" role="group" aria-label="Billing period">
+    <button data-segment aria-pressed="true">Monthly<span class="indicator" data-layout-id="segment-indicator"></span></button>
+    <button data-segment aria-pressed="false">Yearly</button>
+  </div>
+</section>
+
+<section class="demo" data-recipe="view" id="view">
+  <h2>9. View transition</h2>
+  <button class="ghost" data-view-toggle aria-pressed="false">Grid / list</button>
+  <div class="view-grid" data-view-grid>
+    <div class="card" data-view-item data-probe>Alpha</div><div class="card" data-view-item>Beta</div><div class="card" data-view-item>Gamma</div>
+  </div>
+</section>
+
+<section class="demo" data-recipe="presence" id="presence">
+  <h2>10. Enter and exit</h2>
+  <p><button data-open>Open dialog</button></p>
+  <dialog aria-labelledby="dlg-title">
+    <div class="panel" data-panel>
+      <h3 id="dlg-title">A native dialog</h3>
+      <p>It animates in, and out again before it closes. Esc works too.</p>
+      <button data-close>Close</button>
+    </div>
+  </dialog>
+  <details><summary>What folds back?</summary><div data-details-body data-probe><p>Anything that opens: menus, dialogs, disclosures.</p></div></details>
+  <details><summary>Does it work without JavaScript?</summary><div data-details-body><p>Yes. These are native elements.</p></div></details>
+</section>
+
+<section class="demo" data-recipe="svg" id="svg">
+  <h2>11. SVG line drawing</h2>
+  <svg class="draw" viewBox="0 0 420 120" role="img" aria-label="A hand-drawn wave and tick">
+    <path data-draw data-probe d="M10 80 C 60 10, 110 10, 160 80 S 260 150, 310 80"/>
+    <path data-draw d="M340 70 l 20 22 l 45 -60"/>
+  </svg>
+</section>
+
+<section class="demo" data-recipe="text" id="text">
+  <h2>12. Word mask reveal</h2>
+  <p class="headline" data-split data-probe>Every word rises from its own line, and nothing clips.</p>
+</section>
+
+<section class="demo" data-recipe="numbers" id="numbers">
+  <h2>13. Counter</h2>
+  <div class="row">
+    <div class="card"><div class="stat" data-count-to="12480" data-probe>12,480</div>orders shipped</div>
+    <div class="card"><div class="stat"><span data-count-to="4.8" data-decimals="1">4.8</span>/5</div>average rating</div>
+  </div>
+</section>
+
+<section class="demo" data-recipe="ticker" id="ticker" data-duration="20">
+  <h2>14. Ticker</h2>
+  <div class="ticker">
+    <ul class="ticker-track" data-ticker-track data-probe>
+      <li><span>Design</span></li><li><span>Build</span></li><li><span>Test</span></li><li><span>Ship</span></li><li><span>Measure</span></li><li><span>Repeat</span></li>
+    </ul>
+  </div>
+  <p><button class="ghost" data-ticker-toggle aria-pressed="false" hidden>Pause</button></p>
+</section>
+
+<section class="demo" data-recipe="coverflow" id="coverflow">
+  <h2>15. Coverflow strip</h2>
+  <div class="cover-track" data-cover-track tabindex="0" aria-label="Gallery, scroll sideways">
+    <div class="cover-item" data-cover-item>1</div><div class="cover-item" data-cover-item>2</div><div class="cover-item" data-cover-item>3</div>
+    <div class="cover-item" data-cover-item data-probe>4</div><div class="cover-item" data-cover-item>5</div><div class="cover-item" data-cover-item>6</div>
+  </div>
+</section>
+
+<section class="demo" data-recipe="curtain" id="curtain">
+  <h2>16. Page-transition curtain</h2>
+  <div class="curtain-frame">
+    <div id="page-a" data-page><h3>Page A</h3><p><a class="btn" href="#page-b">Go to page B</a></p></div>
+    <div id="page-b" data-page><h3>Page B</h3><p><a class="btn" href="#page-a">Back to page A</a></p></div>
+    <div class="curtain" data-curtain data-probe hidden></div>
+  </div>
+</section>
+
+<section class="demo" data-recipe="tilt" id="tilt">
+  <h2>17. 3D tilt</h2>
+  <div class="tilt-wrap"><div class="tilt-card" data-tilt data-probe>Tilt me</div></div>
+</section>
+
+<section class="demo" data-recipe="loading" id="loading">
+  <h2>18. Loading and progress</h2>
+  <p role="status"><span class="dots" aria-hidden="true"><span data-dot data-probe></span><span data-dot></span><span data-dot></span></span> Loading</p>
+  <div class="meter" role="progressbar" aria-label="Upload" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25"><div data-progress style="transform: scaleX(.25)"></div></div>
+  <button class="ghost" data-step>Add 25%</button>
+</section>
+
+<footer>End of gallery.</footer>
+</body>
+</html>

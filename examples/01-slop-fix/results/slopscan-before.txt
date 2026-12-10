@@ -1,0 +1,132 @@
+FAIL em-dash              index.html  "oasters Elevate Your Mornings — One Cup at a Time Experience"
+     -> Period, comma, colon or parentheses.
+FAIL em-dash              index.html  "ct blend of passion and craft — seamlessly roasted in-house a"
+     -> Period, comma, colon or parentheses.
+FAIL em-dash              index.html  "t coffee is more than a drink — it's an experience that bring"
+     -> Period, comma, colon or parentheses.
+FAIL em-dash              index.html  "unter on Tuesdays and Fridays — about 12 minutes of pure craf"
+     -> Period, comma, colon or parentheses.
+FAIL em-dash              index.html  "full potential of every bean — sustainably and seamlessly. �"
+     -> Period, comma, colon or parentheses.
+FAIL em-dash              index.html  "munity First More than a cafe — a place where neighbours beco"
+     -> Period, comma, colon or parentheses.
+FAIL em-dash              index.html  "ana Bread Toasted with butter — pure comfort $6.00 🍞 Sourdou"
+     -> Period, comma, colon or parentheses.
+FAIL em-dash              index.html  "ith our signature House blend — ground to order, free. 🫘 250"
+     -> Period, comma, colon or parentheses.
+FAIL em-dash              index.html  "flat white is a game-changer — I can't start my day without"
+     -> Period, comma, colon or parentheses.
+FAIL em-dash              index.html  "er and never miss a roast day — exclusive perks delivered sea"
+     -> Period, comma, colon or parentheses.
+FAIL scroll-cue           index.html  "Scroll to explore"
+     -> Delete it. They are looking at the hero; they know.
+FAIL scroll-cue           index.html  scroll cue / mouse icon element
+     -> Delete it.
+FAIL section-counter      index.html  "01 / 05"
+     -> Delete the counter: sequence is not information here.
+FAIL section-counter      index.html  "02 / 05"
+     -> Delete the counter: sequence is not information here.
+FAIL section-counter      index.html  "03 / 05"
+     -> Delete the counter: sequence is not information here.
+FAIL section-counter      index.html  "04 / 05"
+     -> Delete the counter: sequence is not information here.
+FAIL section-counter      index.html  "05 / 05"
+     -> Delete the counter: sequence is not information here.
+WARN filler-verb          index.html  "Elevate"
+     -> Say what it actually does, in the customer's words.
+WARN filler-verb          index.html  "Elevate"
+     -> Say what it actually does, in the customer's words.
+WARN filler-verb          index.html  "seamlessly"
+     -> Say what it actually does, in the customer's words.
+WARN filler-verb          index.html  "unlock the"
+     -> Say what it actually does, in the customer's words.
+WARN filler-verb          index.html  "seamlessly"
+     -> Say what it actually does, in the customer's words.
+WARN filler-verb          index.html  "elevate"
+     -> Say what it actually does, in the customer's words.
+WARN filler-verb          index.html  "game-changer"
+     -> Say what it actually does, in the customer's words.
+WARN filler-verb          index.html  "seamlessly"
+     -> Say what it actually does, in the customer's words.
+WARN filler-verb          index.html  "Elevating"
+     -> Say what it actually does, in the customer's words.
+WARN eyebrows             index.html  6 eyebrow labels over 6 headings
+     -> Cut them; the heading carries itself.
+WARN img-size             index.html  line 31
+     -> Add width and height to stop layout shift.
+WARN img-size             index.html  line 115
+     -> Add width and height to stop layout shift.
+FAIL reduced-motion       before  motion with no prefers-reduced-motion handling
+     -> Reduced motion = fewer and gentler: keep opacity, drop movement; content visible with JS off.
+FAIL transition-all       css/style.css  line 42: transition: all 0.3s ease
+     -> Name the properties: transform, opacity.
+FAIL transition-all       css/style.css  line 71: transition: all 0.4s ease
+     -> Name the properties: transform, opacity.
+FAIL transition-all       css/style.css  line 91: transition: all 0.3s ease
+     -> Name the properties: transform, opacity.
+FAIL transition-all       css/style.css  line 134: transition: all 0.3s ease
+     -> Name the properties: transform, opacity.
+FAIL transition-all       css/style.css  line 657: transition: all 0.3s ease
+     -> Name the properties: transform, opacity.
+FAIL transition-all       css/style.css  line 722: transition: all 0.8s ease
+     -> Name the properties: transform, opacity.
+FAIL layout-animation     css/style.css  line 234: @keyframes float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+     -> Animate transform/opacity.
+FAIL layout-animation     css/style.css  line 332: @keyframes wheel {
+  0% { top: 8px
+     -> Animate transform/opacity.
+FAIL gradient-text        css/style.css  line 59: -webkit-background-clip: text
+     -> Weight and size for emphasis.
+FAIL gradient-text        css/style.css  line 60: background-clip: text
+     -> Weight and size for emphasis.
+FAIL gradient-text        css/style.css  line 158: -webkit-background-clip: text
+     -> Weight and size for emphasis.
+FAIL gradient-text        css/style.css  line 159: background-clip: text
+     -> Weight and size for emphasis.
+FAIL gradient-text        css/style.css  line 424: -webkit-background-clip: text
+     -> Weight and size for emphasis.
+FAIL gradient-text        css/style.css  line 425: background-clip: text
+     -> Weight and size for emphasis.
+FAIL purple-blue-gradient css/style.css  line 58: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%)
+     -> Use the brand's palette, flat or photographic.
+FAIL purple-blue-gradient css/style.css  line 95: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 100%)
+     -> Use the brand's palette, flat or photographic.
+FAIL purple-blue-gradient css/style.css  line 157: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%)
+     -> Use the brand's palette, flat or photographic.
+FAIL purple-blue-gradient css/style.css  line 423: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%)
+     -> Use the brand's palette, flat or photographic.
+FAIL purple-blue-gradient css/style.css  line 540: linear-gradient(135deg, #8b5cf6, #3b82f6)
+     -> Use the brand's palette, flat or photographic.
+FAIL purple-blue-gradient css/style.css  line 581: linear-gradient(135deg, #8b5cf6, #3b82f6)
+     -> Use the brand's palette, flat or photographic.
+WARN glow                 css/style.css  line 97: box-shadow: 0 0 24px rgba(139, 92, 246, 0.45)
+     -> Shadows need offset and blur; no neon halos.
+WARN glow                 css/style.css  line 102: box-shadow: 0 0 40px rgba(139, 92, 246, 0.7)
+     -> Shadows need offset and blur; no neon halos.
+WARN glow                 css/style.css  line 662: box-shadow: 0 0 20px rgba(139, 92, 246, 0.4)
+     -> Shadows need offset and blur; no neon halos.
+WARN glass                css/style.css  line 68: backdrop-filter: blur
+     -> Glass only as a specific effect (e.g. nav over video), not decoration.
+WARN glass                css/style.css  line 69: backdrop-filter: blur
+     -> Glass only as a specific effect (e.g. nav over video), not decoration.
+WARN glass                css/style.css  line 109: backdrop-filter: blur
+     -> Glass only as a specific effect (e.g. nav over video), not decoration.
+WARN glass                css/style.css  line 131: backdrop-filter: blur
+     -> Glass only as a specific effect (e.g. nav over video), not decoration.
+WARN glass                css/style.css  line 132: backdrop-filter: blur
+     -> Glass only as a specific effect (e.g. nav over video), not decoration.
+WARN glass                css/style.css  line 294: backdrop-filter: blur
+     -> Glass only as a specific effect (e.g. nav over video), not decoration.
+WARN full-frame-scrim     css/style.css  line 204: position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6
+     -> Scrim only where the text sits, not the whole frame.
+WARN overflow-hidden      css/style.css  line 36: overflow-x: hidden
+     -> overflow-x: clip on html and body (hidden breaks sticky).
+WARN hand-rolled-scroll   js/main.js  line 5: addEventListener('scroll'
+     -> Use the scroll-craft engine (data-sc-*) or Motion scroll()/inView() with scroll-smooth.js.
+WARN hand-rolled-scroll   js/main.js  line 14: new IntersectionObserver
+     -> Use the scroll-craft engine (data-sc-*) or Motion scroll()/inView() with scroll-smooth.js.
+
+slopscan: 38 FAIL, 25 WARN in 1 pages, 2 styles, 2 scripts, 0 videos

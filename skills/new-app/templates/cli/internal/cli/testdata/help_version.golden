@@ -1,0 +1,22 @@
+Show the version
+
+Usage:
+  demo-cli version [flags]
+
+Shows this program's version and commit. --server also asks the service for its version.
+
+Flags:
+  --server  also show the service's version (GET /version)
+
+Global flags:
+  --api-url URL       notes API base URL (default http://localhost:8080)
+  --output FORMAT     table or json (default: table on a terminal, json otherwise)
+  --quiet, -q         print only essential output
+  --no-color          disable colour (also NO_COLOR=1 or TERM=dumb)
+  --timeout DURATION  request timeout, e.g. 10s (default 30s)
+  --version           show the version
+  --help, -h          show help
+
+Examples:
+  demo-cli version
+  demo-cli version --server --output json

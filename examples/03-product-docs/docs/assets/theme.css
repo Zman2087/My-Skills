@@ -1,0 +1,4 @@
+/* Generated from docs.config.json "theme". Don't edit. */
+:root { --accent: #2F5BD3; --accent-ink: #2346A6; --accent-btn: #2A50BD; --accent-wash: color-mix(in srgb, #2F5BD3 9%, transparent); --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --accent: #7DA2FF; --accent-ink: #93B2FF; --accent-wash: color-mix(in srgb, #7DA2FF 12%, transparent); } }
+:root[data-theme="dark"] { --accent: #7DA2FF; --accent-ink: #93B2FF; --accent-wash: color-mix(in srgb, #7DA2FF 12%, transparent); }

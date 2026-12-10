@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLI reference · Notes docs</title>
+<meta name="description" content="Every notes-cli command and flag, taken from the program's own help.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="stylesheet" href="../assets/theme.css">
+<link rel="alternate" type="text/markdown" href="../cli.md" title="This page as Markdown">
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/docs.js" defer></script>
+</head>
+<body data-root="../" data-md="../cli.md">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false"><span class="sr">Menu</span><span class="bars" aria-hidden="true"></span></button>
+    <a class="brand" href="../"><span>Notes</span><span class="badge">Docs</span></a>
+    <button class="search-btn" type="button" aria-haspopup="dialog"><span class="search-icon" aria-hidden="true"></span><span class="search-label">Search docs…</span><kbd>⌘K</kbd></button>
+    <nav class="top-links" aria-label="Site"><a href="https://github.com/Zman2087/My-Skills" rel="noopener">GitHub</a></nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Docs"><nav><div class="nav-group"><p class="nav-title">Start here</p><ul><li><a href="../">Notes</a></li><li><a href="../quickstart/">Quickstart</a></li><li><a href="../how-it-works/">How it works</a></li></ul></div><div class="nav-group"><p class="nav-title">Guides</p><ul><li><a href="../first-task/">Write, find and change notes</a></li></ul></div><div class="nav-group"><p class="nav-title">Connect</p><ul><li><a href="../api/">Use the API</a></li><li><a href="../api-reference/">API reference</a></li><li><a href="../connect-assistant/">Connect your AI assistant</a></li><li><a href="../mcp-tools/">MCP tools reference</a></li><li><a href="../cli/" aria-current="page">CLI reference</a></li></ul></div><div class="nav-group"><p class="nav-title">Run it</p><ul><li><a href="../self-hosting/">Self-hosting</a></li><li><a href="../configuration/">Configuration</a></li></ul></div><div class="nav-group"><p class="nav-title">Help</p><ul><li><a href="../troubleshooting/">Troubleshooting</a></li><li><a href="../faq/">FAQ</a></li><li><a href="../changelog/">Changelog</a></li></ul></div></nav></aside>
+  <main id="main" class="content">
+    <article>
+      <header class="page-head">
+        <div class="eyebrow-row"><p class="eyebrow">Connect</p><div class="page-actions"><button class="copy-page" type="button">Copy page</button><a class="view-md" href="../cli.md">View as Markdown</a></div></div>
+        <h1>CLI reference</h1>
+        <p class="lede">Every notes-cli command and flag, taken from the program's own help.</p>
+      </header>
+      <div class="prose">
+<div class="callout note" role="note"><p class="callout-title">Generated</p><p>This page is generated from <code>notes-cli --help</code>. Change the help text in the code, then rebuild the docs.</p></div>
+<h2 id="overview"><a class="anchor" href="#overview" aria-hidden="true" tabindex="-1">#</a>Overview</h2>
+<div class="code" data-lang="text"><pre><code>notes-cli works with notes in a notes service from the command line.
+
+Usage:
+  notes-cli &lt;command&gt; [flags] [arguments]
+
+Commands:
+  list        List notes, newest first
+  get         Show one note
+  create      Create a note
+  update      Change a note's title or body
+  delete      Delete a note
+  version     Show the version
+  completion  Print a shell completion script
+  help        Show help for a command
+
+Global flags:
+  --api-url URL       notes API base URL (default http://localhost:8080)
+  --output FORMAT     table or json (default: table on a terminal, json otherwise)
+  --quiet, -q         print only essential output
+  --no-color          disable colour (also NO_COLOR=1 or TERM=dumb)
+  --timeout DURATION  request timeout, e.g. 10s (default 30s)
+  --version           show the version
+  --help, -h          show help
+
+Environment:
+  NOTES_CLI_API_URL
+      API base URL (--api-url wins)
+  NOTES_CLI_TOKEN
+      bearer token sent to the API (never printed)
+  NO_COLOR
+      disable colour
+
+Config file (JSON: api_url, token, output, timeout; must not be readable by others):
+  Linux    ~/.config/notes-cli/config.json
+  macOS    ~/Library/Application Support/notes-cli/config.json
+  Windows  %AppData%\notes-cli\config.json
+Precedence: flags, then environment, then the config file, then defaults.
+
+Exit codes:
+  0    success
+  1    error (API, network, config)
+  2    usage error
+  4    note not found
+  130  interrupted
+
+Examples:
+  notes-cli list
+  notes-cli create --title &quot;Groceries&quot; --body &quot;Milk, eggs&quot;
+  notes-cli get &lt;id&gt; --output json
+
+Run 'notes-cli &lt;command&gt; --help' for more about a command.</code></pre></div>
+<h2 id="notes-cli-list"><a class="anchor" href="#notes-cli-list" aria-hidden="true" tabindex="-1">#</a>notes-cli list</h2>
+<div class="code" data-lang="text"><pre><code>List notes, newest first
+
+Usage:
+  notes-cli list [flags]
+
+Lists one page of notes, newest first. When there are more, the next page's cursor is
+printed on stderr (table) or in next_cursor (json). --all follows the cursors to the end.
+
+Flags:
+  --all            fetch every page
+  --cursor CURSOR  start at CURSOR from a previous page's output
+  --limit N        fetch N notes per page, 1-100 (default 20)
+
+Global flags:
+  --api-url URL       notes API base URL (default http://localhost:8080)
+  --output FORMAT     table or json (default: table on a terminal, json otherwise)
+  --quiet, -q         print only essential output
+  --no-color          disable colour (also NO_COLOR=1 or TERM=dumb)
+  --timeout DURATION  request timeout, e.g. 10s (default 30s)
+  --version           show the version
+  --help, -h          show help
+
+Examples:
+  notes-cli list
+  notes-cli list --limit 5
+  notes-cli list --all --output json</code></pre></div>
+<h2 id="notes-cli-get"><a class="anchor" href="#notes-cli-get" aria-hidden="true" tabindex="-1">#</a>notes-cli get</h2>
+<div class="code" data-lang="text"><pre><code>Show one note
+
+Usage:
+  notes-cli get &lt;id&gt; [flags]
+
+Shows one note with its body.
+
+Global flags:
+  --api-url URL       notes API base URL (default http://localhost:8080)
+  --output FORMAT     table or json (default: table on a terminal, json otherwise)
+  --quiet, -q         print only essential output
+  --no-color          disable colour (also NO_COLOR=1 or TERM=dumb)
+  --timeout DURATION  request timeout, e.g. 10s (default 30s)
+  --version           show the version
+  --help, -h          show help
+
+Examples:
+  notes-cli get 01960000-0000-7000-8000-000000000001
+  notes-cli get &lt;id&gt; --output json</code></pre></div>
+<h2 id="notes-cli-create"><a class="anchor" href="#notes-cli-create" aria-hidden="true" tabindex="-1">#</a>notes-cli create</h2>
+<div class="code" data-lang="text"><pre><code>Create a note
+
+Usage:
+  notes-cli create [flags]
+
+Creates a note. The body comes from --body, from a file with --body-file, or from stdin
+with --body-file - (or --body -). With --quiet only the new note's ID is printed.
+
+Flags:
+  --body TEXT       set the body to TEXT (&quot;-&quot; reads stdin)
+  --body-file FILE  read the body from FILE (&quot;-&quot; reads stdin)
+  --title TITLE     set the title to TITLE (required, up to 200 characters)
+
+Global flags:
+  --api-url URL       notes API base URL (default http://localhost:8080)
+  --output FORMAT     table or json (default: table on a terminal, json otherwise)
+  --quiet, -q         print only essential output
+  --no-color          disable colour (also NO_COLOR=1 or TERM=dumb)
+  --timeout DURATION  request timeout, e.g. 10s (default 30s)
+  --version           show the version
+  --help, -h          show help
+
+Examples:
+  notes-cli create --title &quot;Groceries&quot; --body &quot;Milk, eggs&quot;
+  notes-cli create --title &quot;Meeting notes&quot; --body-file notes.md
+  echo &quot;Remember the keys&quot; | notes-cli create --title &quot;Reminder&quot; --body-file -
+  id=$(notes-cli create --title &quot;Draft&quot; --quiet)</code></pre></div>
+<h2 id="notes-cli-update"><a class="anchor" href="#notes-cli-update" aria-hidden="true" tabindex="-1">#</a>notes-cli update</h2>
+<div class="code" data-lang="text"><pre><code>Change a note's title or body
+
+Usage:
+  notes-cli update &lt;id&gt; [flags]
+
+Changes the title, the body or both. Fields you leave out stay as they are; --body &quot;&quot; clears the body.
+
+Flags:
+  --body TEXT       change the body to TEXT (&quot;-&quot; reads stdin)
+  --body-file FILE  read the new body from FILE (&quot;-&quot; reads stdin)
+  --title TITLE     change the title to TITLE
+
+Global flags:
+  --api-url URL       notes API base URL (default http://localhost:8080)
+  --output FORMAT     table or json (default: table on a terminal, json otherwise)
+  --quiet, -q         print only essential output
+  --no-color          disable colour (also NO_COLOR=1 or TERM=dumb)
+  --timeout DURATION  request timeout, e.g. 10s (default 30s)
+  --version           show the version
+  --help, -h          show help
+
+Examples:
+  notes-cli update &lt;id&gt; --title &quot;New title&quot;
+  notes-cli update &lt;id&gt; --body-file notes.md</code></pre></div>
+<h2 id="notes-cli-delete"><a class="anchor" href="#notes-cli-delete" aria-hidden="true" tabindex="-1">#</a>notes-cli delete</h2>
+<div class="code" data-lang="text"><pre><code>Delete a note
+
+Usage:
+  notes-cli delete &lt;id&gt; [flags]
+
+Deletes a note. On a terminal it asks first; in scripts and pipes it refuses unless
+you pass --yes.
+
+Flags:
+  --yes, -y  delete without asking
+
+Global flags:
+  --api-url URL       notes API base URL (default http://localhost:8080)
+  --output FORMAT     table or json (default: table on a terminal, json otherwise)
+  --quiet, -q         print only essential output
+  --no-color          disable colour (also NO_COLOR=1 or TERM=dumb)
+  --timeout DURATION  request timeout, e.g. 10s (default 30s)
+  --version           show the version
+  --help, -h          show help
+
+Examples:
+  notes-cli delete &lt;id&gt;
+  notes-cli delete &lt;id&gt; --yes</code></pre></div>
+      </div>
+      <nav class="pager" aria-label="Previous and next"><a class="prev" href="../mcp-tools/"><span>Previous</span>MCP tools reference</a><a class="next" href="../self-hosting/"><span>Next</span>Self-hosting</a></nav>
+      <footer class="page-foot"><p>Notes is the example product the My-Skills templates generate. These docs were written with the product-docs skill.</p><p><a href="../llms.txt">llms.txt</a> · <a href="../cli.md">This page as Markdown</a></p></footer>
+    </article>
+  </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#overview">Overview</a></li><li class="l2"><a href="#notes-cli-list">notes-cli list</a></li><li class="l2"><a href="#notes-cli-get">notes-cli get</a></li><li class="l2"><a href="#notes-cli-create">notes-cli create</a></li><li class="l2"><a href="#notes-cli-update">notes-cli update</a></li><li class="l2"><a href="#notes-cli-delete">notes-cli delete</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+</body>
+</html>

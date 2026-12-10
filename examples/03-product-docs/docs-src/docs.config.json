@@ -1,0 +1,62 @@
+{
+  "name": "Notes",
+  "title": "Notes docs",
+  "description": "How to use Notes: run it, write and find notes, and use it from your code, the command line or your AI assistant.",
+  "lang": "en",
+  "basePath": "/docs/",
+  "links": [
+    {
+      "label": "GitHub",
+      "href": "https://github.com/Zman2087/My-Skills"
+    }
+  ],
+  "footer": "Notes is the example product the My-Skills templates generate. These docs were written with the product-docs skill.",
+  "theme": {
+    "accent": "#2F5BD3",
+    "accentInk": "#2346A6",
+    "accentBtn": "#2A50BD",
+    "accentDark": "#7DA2FF",
+    "accentInkDark": "#93B2FF"
+  },
+  "groups": [
+    {
+      "title": "Start here",
+      "pages": [
+        "index",
+        "quickstart",
+        "how-it-works"
+      ]
+    },
+    {
+      "title": "Guides",
+      "pages": [
+        "first-task"
+      ]
+    },
+    {
+      "title": "Connect",
+      "pages": [
+        "api",
+        "api-reference",
+        "connect-assistant",
+        "mcp-tools",
+        "cli"
+      ]
+    },
+    {
+      "title": "Run it",
+      "pages": [
+        "self-hosting",
+        "configuration"
+      ]
+    },
+    {
+      "title": "Help",
+      "pages": [
+        "troubleshooting",
+        "faq",
+        "changelog"
+      ]
+    }
+  ]
+}

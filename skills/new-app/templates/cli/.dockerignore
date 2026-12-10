@@ -1,0 +1,15 @@
+# Keep the build context small and free of secrets.
+.git
+.github
+.devcontainer
+.env
+.env.*
+!.env.example
+bin/
+dist/
+coverage.out
+coverage.html
+*.log
+*.md
+Dockerfile
+.dockerignore

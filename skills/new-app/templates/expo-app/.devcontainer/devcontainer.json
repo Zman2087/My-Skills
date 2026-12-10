@@ -1,0 +1,11 @@
+{
+  "name": "{{APP_NAME}} (Node 24, Expo)",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:24",
+  "features": {},
+  "forwardPorts": [8081],
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode", "expo.vscode-expo-tools"]
+    }
+  }
+}

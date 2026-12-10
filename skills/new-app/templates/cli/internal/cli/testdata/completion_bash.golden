@@ -1,0 +1,22 @@
+# bash completion for demo-cli. Load it with: source <(demo-cli completion bash)
+_demo_cli() {
+  local cur="${COMP_WORDS[COMP_CWORD]}" prev="${COMP_WORDS[COMP_CWORD-1]}"
+  case "$prev" in
+    --output) COMPREPLY=($(compgen -W "table json" -- "$cur")); return ;;
+    --body-file) COMPREPLY=($(compgen -f -- "$cur")); return ;;
+  esac
+  if [ "$COMP_CWORD" -eq 1 ]; then
+    COMPREPLY=($(compgen -W "list get create update delete version completion help" -- "$cur")); return
+  fi
+  case "${COMP_WORDS[1]}" in
+    list) COMPREPLY=($(compgen -W "--all --cursor --limit --api-url --output --quiet --no-color --timeout --help" -- "$cur")) ;;
+    get) COMPREPLY=($(compgen -W "--api-url --output --quiet --no-color --timeout --help" -- "$cur")) ;;
+    create) COMPREPLY=($(compgen -W "--body --body-file --title --api-url --output --quiet --no-color --timeout --help" -- "$cur")) ;;
+    update) COMPREPLY=($(compgen -W "--body --body-file --title --api-url --output --quiet --no-color --timeout --help" -- "$cur")) ;;
+    delete) COMPREPLY=($(compgen -W "--yes --api-url --output --quiet --no-color --timeout --help" -- "$cur")) ;;
+    version) COMPREPLY=($(compgen -W "--server --api-url --output --quiet --no-color --timeout --help" -- "$cur")) ;;
+    completion) COMPREPLY=($(compgen -W "bash zsh fish" -- "$cur")) ;;
+    help) COMPREPLY=($(compgen -W "list get create update delete version completion help" -- "$cur")) ;;
+  esac
+}
+complete -F _demo_cli demo-cli

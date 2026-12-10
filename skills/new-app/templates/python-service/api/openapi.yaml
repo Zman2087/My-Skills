@@ -1,0 +1,231 @@
+openapi: 3.1.0
+info:
+  title: "{{APP_NAME}}"
+  version: 0.1.0
+  description: |
+    Notes API. Errors use RFC 9457 `application/problem+json`. Every response carries
+    `X-Request-ID` (echoed when the client sent a valid one, generated otherwise).
+servers:
+  - url: http://localhost:8080
+tags:
+  - name: ops
+  - name: notes
+paths:
+  /healthz:
+    get:
+      tags: [ops]
+      summary: Liveness (no dependency checks)
+      operationId: healthz
+      responses:
+        "200":
+          description: Process is alive
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Status" }
+  /readyz:
+    get:
+      tags: [ops]
+      summary: Readiness (database answers within 2s)
+      operationId: readyz
+      responses:
+        "200":
+          description: Ready
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Status" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+  /version:
+    get:
+      tags: [ops]
+      summary: Build version and commit
+      operationId: version
+      responses:
+        "200":
+          description: Version info
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VersionInfo" }
+  /v1/notes:
+    get:
+      tags: [notes]
+      summary: List notes, newest first
+      operationId: listNotes
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - name: cursor
+          in: query
+          description: Opaque cursor from a previous page's `next_cursor`.
+          schema: { type: string, maxLength: 256 }
+      responses:
+        "200":
+          description: A page of notes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NotesPage" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+    post:
+      tags: [notes]
+      summary: Create a note
+      operationId: createNote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NoteCreate" }
+      responses:
+        "201":
+          description: Created
+          headers:
+            Location:
+              description: Path of the new note
+              schema: { type: string, example: /v1/notes/0193f6a2-7c1e-7d4a-9b1e-3f2a1c0d9e8f }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Note" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "413": { $ref: "#/components/responses/PayloadTooLarge" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+  /v1/notes/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [notes]
+      summary: Get a note
+      operationId: getNote
+      responses:
+        "200":
+          description: The note
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Note" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [notes]
+      summary: Update title and/or body
+      operationId: updateNote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NoteUpdate" }
+      responses:
+        "200":
+          description: The updated note
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Note" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "413": { $ref: "#/components/responses/PayloadTooLarge" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+    delete:
+      tags: [notes]
+      summary: Delete a note
+      operationId: deleteNote
+      responses:
+        "204": { description: Deleted }
+        "404": { $ref: "#/components/responses/NotFound" }
+components:
+  schemas:
+    Status:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, const: ok }
+    VersionInfo:
+      type: object
+      required: [version, commit]
+      properties:
+        version: { type: string, examples: ["0.0.0-dev"] }
+        commit: { type: string, examples: ["unknown"] }
+    Note:
+      type: object
+      required: [id, title, body, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid, description: UUIDv7 }
+        title: { type: string, minLength: 1, maxLength: 200 }
+        body: { type: string, maxLength: 10000 }
+        created_at: { type: string, format: date-time, description: "RFC 3339, UTC" }
+        updated_at: { type: string, format: date-time, description: "RFC 3339, UTC" }
+    NoteCreate:
+      type: object
+      additionalProperties: false
+      required: [title]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200, description: Must not be blank }
+        body: { type: string, maxLength: 10000, default: "" }
+    NoteUpdate:
+      type: object
+      additionalProperties: false
+      description: Omit a field to keep its value; null is rejected.
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200, description: Must not be blank }
+        body: { type: string, maxLength: 10000 }
+    NotesPage:
+      type: object
+      required: [items, next_cursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Note" }
+        next_cursor:
+          type: [string, "null"]
+          description: Pass as `cursor` to get the next page; null on the last page.
+    Problem:
+      type: object
+      description: RFC 9457 problem details.
+      required: [type, title, status, detail, instance]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+          examples: ["https://example.com/problems/not-found", "about:blank"]
+        title: { type: string, examples: ["Not Found"] }
+        status: { type: integer, examples: [404] }
+        detail: { type: string }
+        instance: { type: string, description: The request path, examples: ["/v1/notes/abc"] }
+    ValidationProblem:
+      allOf:
+        - $ref: "#/components/schemas/Problem"
+        - type: object
+          required: [errors]
+          properties:
+            errors:
+              type: array
+              items:
+                type: object
+                required: [field, message]
+                properties:
+                  field: { type: string, examples: ["title"] }
+                  message: { type: string, examples: ["must not be blank"] }
+  responses:
+    BadRequest:
+      description: Malformed JSON or a body that is not a JSON object
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    NotFound:
+      description: No such note (or no such route)
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    PayloadTooLarge:
+      description: Body larger than 1 MiB
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    ValidationError:
+      description: One or more fields are invalid
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/ValidationProblem" }
+    ServiceUnavailable:
+      description: A dependency is not reachable
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }

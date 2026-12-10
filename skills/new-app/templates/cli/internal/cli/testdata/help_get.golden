@@ -1,0 +1,19 @@
+Show one note
+
+Usage:
+  demo-cli get <id> [flags]
+
+Shows one note with its body.
+
+Global flags:
+  --api-url URL       notes API base URL (default http://localhost:8080)
+  --output FORMAT     table or json (default: table on a terminal, json otherwise)
+  --quiet, -q         print only essential output
+  --no-color          disable colour (also NO_COLOR=1 or TERM=dumb)
+  --timeout DURATION  request timeout, e.g. 10s (default 30s)
+  --version           show the version
+  --help, -h          show help
+
+Examples:
+  demo-cli get 01960000-0000-7000-8000-000000000001
+  demo-cli get <id> --output json

@@ -1,0 +1,30 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Bundles are built in CI only as a compile check; the value is public and points nowhere real.
+      EXPO_PUBLIC_API_URL: https://api.example.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (Renovate keeps the SHA current)
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0 (Renovate keeps the SHA current)
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: make setup lint test
+      - name: Expo doctor (config and SDK-compatible versions)
+        run: make doctor
+      - name: Bundle iOS, Android and web
+        run: make build
+# Store builds and OTA updates run on EAS (see README "Release"), from a separate workflow you add once the
+# project has an EAS account: it needs the EXPO_TOKEN secret, which this workflow never sees.

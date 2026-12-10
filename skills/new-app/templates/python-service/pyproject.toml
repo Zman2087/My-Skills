@@ -1,0 +1,98 @@
+[project]
+name = "{{APP_NAME}}"
+version = "0.1.0"
+description = "{{APP_NAME}}: a notes HTTP API (FastAPI + PostgreSQL)."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+  "fastapi>=0.165.0,<1",
+  "uvicorn>=0.55.0,<1",
+  "pydantic>=2.14.4,<3",
+  "pydantic-settings>=2.16.3,<3",
+  "psycopg[binary,pool]>=3.3.9,<4",
+]
+
+[dependency-groups]
+dev = [
+  "ruff>=0.17.6",
+  "mypy>=2.4.1",
+  "pytest>=9.2.0",
+  "pytest-cov>=7.1.0",
+  "httpx2>=2.17.0",
+  "testcontainers[postgres]>=4.15.0",
+  "pre-commit>=4.7.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv]
+required-version = ">=0.13"
+# Supply-chain cooldown: ignore releases younger than 7 days when resolving.
+exclude-newer = "7 days"
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+  "E", "W", "F", "I", "N", "UP", "B", "S", "SIM", "C4", "DTZ", "RET", "PTH",
+  "ASYNC", "PT", "T20", "RUF", "PL", "TRY", "BLE", "FBT",
+]
+ignore = [
+  "PLR0913", # FastAPI handlers take many injected parameters
+  "TRY003",  # short messages on domain exceptions are fine
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+  "S101",    # pytest uses assert
+  "PLR2004", # literal status codes and sizes read best in tests
+  "S105",    # dummy credentials for throwaway test databases
+  "S106",
+]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's dependency-injection markers are evaluated once, by design.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Path", "fastapi.Body"]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.14"
+strict = true
+files = ["src", "tests"]
+mypy_path = "src"
+plugins = ["pydantic.mypy"]
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["docker", "docker.*", "testcontainers.*"]
+ignore_missing_imports = true
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+# ---------------------------------------------------------------- pytest / coverage
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+markers = ["integration: needs Docker (Testcontainers); skipped automatically without it"]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["{{APP_SNAKE}}"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "\\.\\.\\."]

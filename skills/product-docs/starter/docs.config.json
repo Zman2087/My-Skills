@@ -1,0 +1,17 @@
+{
+  "name": "{{PRODUCT}}",
+  "title": "{{PRODUCT}} docs",
+  "description": "How to use {{PRODUCT}}: set it up, do the everyday tasks, connect it to other tools and fix problems.",
+  "lang": "en",
+  "basePath": "/docs/",
+  "links": [{ "label": "Website", "href": "/" }, { "label": "Open the app", "href": "/app/", "primary": true }],
+  "footer": "",
+  "theme": { "accent": "#2F5BD3", "accentInk": "#2346A6", "accentBtn": "#2A50BD", "accentDark": "#7DA2FF", "accentInkDark": "#93B2FF" },
+  "groups": [
+    { "title": "Start here", "pages": ["index", "quickstart", "how-it-works"] },
+    { "title": "Guides", "pages": ["first-task"] },
+    { "title": "Connect", "pages": ["api", "api-reference", "connect-assistant", "mcp-tools", "cli"] },
+    { "title": "Run it", "pages": ["self-hosting", "configuration"] },
+    { "title": "Help", "pages": ["troubleshooting", "faq", "changelog"] }
+  ]
+}

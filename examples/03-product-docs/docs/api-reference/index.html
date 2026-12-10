@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API reference · Notes docs</title>
+<meta name="description" content="Every endpoint of the notes API (version 0.1.0), with parameters, responses and examples.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="stylesheet" href="../assets/theme.css">
+<link rel="alternate" type="text/markdown" href="../api-reference.md" title="This page as Markdown">
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/docs.js" defer></script>
+</head>
+<body data-root="../" data-md="../api-reference.md">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false"><span class="sr">Menu</span><span class="bars" aria-hidden="true"></span></button>
+    <a class="brand" href="../"><span>Notes</span><span class="badge">Docs</span></a>
+    <button class="search-btn" type="button" aria-haspopup="dialog"><span class="search-icon" aria-hidden="true"></span><span class="search-label">Search docs…</span><kbd>⌘K</kbd></button>
+    <nav class="top-links" aria-label="Site"><a href="https://github.com/Zman2087/My-Skills" rel="noopener">GitHub</a></nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Docs"><nav><div class="nav-group"><p class="nav-title">Start here</p><ul><li><a href="../">Notes</a></li><li><a href="../quickstart/">Quickstart</a></li><li><a href="../how-it-works/">How it works</a></li></ul></div><div class="nav-group"><p class="nav-title">Guides</p><ul><li><a href="../first-task/">Write, find and change notes</a></li></ul></div><div class="nav-group"><p class="nav-title">Connect</p><ul><li><a href="../api/">Use the API</a></li><li><a href="../api-reference/" aria-current="page">API reference</a></li><li><a href="../connect-assistant/">Connect your AI assistant</a></li><li><a href="../mcp-tools/">MCP tools reference</a></li><li><a href="../cli/">CLI reference</a></li></ul></div><div class="nav-group"><p class="nav-title">Run it</p><ul><li><a href="../self-hosting/">Self-hosting</a></li><li><a href="../configuration/">Configuration</a></li></ul></div><div class="nav-group"><p class="nav-title">Help</p><ul><li><a href="../troubleshooting/">Troubleshooting</a></li><li><a href="../faq/">FAQ</a></li><li><a href="../changelog/">Changelog</a></li></ul></div></nav></aside>
+  <main id="main" class="content">
+    <article>
+      <header class="page-head">
+        <div class="eyebrow-row"><p class="eyebrow">Connect</p><div class="page-actions"><button class="copy-page" type="button">Copy page</button><a class="view-md" href="../api-reference.md">View as Markdown</a></div></div>
+        <h1>API reference</h1>
+        <p class="lede">Every endpoint of the notes API (version 0.1.0), with parameters, responses and examples.</p>
+      </header>
+      <div class="prose">
+<div class="callout note" role="note"><p class="callout-title">Generated</p><p>This page is generated from <code>api/openapi.yaml</code>. Change the contract, then rebuild the docs.</p></div>
+<p>Notes service. All errors are RFC 9457 <code>application/problem+json</code>. Every response carries <code>X-Request-ID</code> (echoed when the client sends a valid one, otherwise generated).</p>
+<p>Base URL: <code>https://notes.example.com</code></p>
+<h2 id="operations"><a class="anchor" href="#operations" aria-hidden="true" tabindex="-1">#</a>Operations</h2>
+<h3 id="liveness-no-dependency-checks"><a class="anchor" href="#liveness-no-dependency-checks" aria-hidden="true" tabindex="-1">#</a>Liveness (no dependency checks)</h3>
+<div class="code" data-lang="http"><pre><code>GET /healthz</code></pre></div>
+<div class="table"><table><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody><tr><td>200</td><td>The process is alive. (<code>Status</code>)</td></tr></tbody></table></div>
+<div class="code" data-lang="bash"><pre><code>curl -sS 'https://notes.example.com/healthz'</code></pre></div>
+<p>Example response (200):</p>
+<div class="code" data-lang="json"><pre><code>{
+  &quot;status&quot;: &quot;string&quot;
+}</code></pre></div>
+<h3 id="readiness-the-database-answers-a-ping-within-2s"><a class="anchor" href="#readiness-the-database-answers-a-ping-within-2s" aria-hidden="true" tabindex="-1">#</a>Readiness (the database answers a ping within 2s)</h3>
+<div class="code" data-lang="http"><pre><code>GET /readyz</code></pre></div>
+<div class="table"><table><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody><tr><td>200</td><td>Ready to serve traffic. (<code>Status</code>)</td></tr><tr><td>503</td><td>Error (RFC 9457 problem details). (<code>Problem</code>)</td></tr></tbody></table></div>
+<div class="code" data-lang="bash"><pre><code>curl -sS 'https://notes.example.com/readyz'</code></pre></div>
+<p>Example response (200):</p>
+<div class="code" data-lang="json"><pre><code>{
+  &quot;status&quot;: &quot;string&quot;
+}</code></pre></div>
+<h3 id="build-version-and-commit"><a class="anchor" href="#build-version-and-commit" aria-hidden="true" tabindex="-1">#</a>Build version and commit</h3>
+<div class="code" data-lang="http"><pre><code>GET /version</code></pre></div>
+<div class="table"><table><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody><tr><td>200</td><td>Version information. (<code>Version</code>)</td></tr></tbody></table></div>
+<div class="code" data-lang="bash"><pre><code>curl -sS 'https://notes.example.com/version'</code></pre></div>
+<p>Example response (200):</p>
+<div class="code" data-lang="json"><pre><code>{
+  &quot;version&quot;: &quot;0.0.0-dev&quot;,
+  &quot;commit&quot;: &quot;unknown&quot;
+}</code></pre></div>
+<h2 id="notes"><a class="anchor" href="#notes" aria-hidden="true" tabindex="-1">#</a>Notes</h2>
+<h3 id="list-notes-newest-first"><a class="anchor" href="#list-notes-newest-first" aria-hidden="true" tabindex="-1">#</a>List notes, newest first</h3>
+<div class="code" data-lang="http"><pre><code>GET /v1/notes</code></pre></div>
+<div class="table"><table><thead><tr><th>Parameter</th><th>In</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>limit</code></td><td>query</td><td>integer (1–100), default <code>20</code></td><td>no</td><td></td></tr><tr><td><code>cursor</code></td><td>query</td><td>string (0–256 chars)</td><td>no</td><td>Opaque cursor from a previous page's <code>next_cursor</code>.</td></tr></tbody></table></div>
+<div class="table"><table><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody><tr><td>200</td><td>One page of notes. (<code>NoteList</code>)</td></tr><tr><td>422</td><td>Validation failed; <code>errors</code> lists each invalid field. (<code>Problem</code>)</td></tr></tbody></table></div>
+<div class="code" data-lang="bash"><pre><code>curl -sS 'https://notes.example.com/v1/notes'</code></pre></div>
+<p>Example response (200):</p>
+<div class="code" data-lang="json"><pre><code>{
+  &quot;items&quot;: [
+    {
+      &quot;id&quot;: &quot;0190c0de-0000-7000-8000-000000000001&quot;,
+      &quot;title&quot;: &quot;string&quot;,
+      &quot;body&quot;: &quot;string&quot;,
+      &quot;created_at&quot;: &quot;2026-01-01T09:00:00Z&quot;,
+      &quot;updated_at&quot;: &quot;2026-01-01T09:00:00Z&quot;
+    }
+  ],
+  &quot;next_cursor&quot;: &quot;string&quot;
+}</code></pre></div>
+<h3 id="create-a-note"><a class="anchor" href="#create-a-note" aria-hidden="true" tabindex="-1">#</a>Create a note</h3>
+<div class="code" data-lang="http"><pre><code>POST /v1/notes</code></pre></div>
+<p><strong>Request body</strong> (<code>application/json</code>, required): <code>NoteCreate</code></p>
+<div class="table"><table><thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>title</code></td><td>string (1–200 chars)</td><td>yes</td><td></td></tr><tr><td><code>body</code></td><td>string (0–10000 chars)</td><td>no</td><td></td></tr></tbody></table></div>
+<div class="table"><table><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody><tr><td>201</td><td>Created. (<code>Note</code>)</td></tr><tr><td>400</td><td>Error (RFC 9457 problem details). (<code>Problem</code>)</td></tr><tr><td>413</td><td>Error (RFC 9457 problem details). (<code>Problem</code>)</td></tr><tr><td>422</td><td>Validation failed; <code>errors</code> lists each invalid field. (<code>Problem</code>)</td></tr></tbody></table></div>
+<div class="code" data-lang="bash"><pre><code>curl -sS -X POST 'https://notes.example.com/v1/notes' \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;title&quot;:&quot;string&quot;,&quot;body&quot;:&quot;&quot;}'</code></pre></div>
+<p>Example response (201):</p>
+<div class="code" data-lang="json"><pre><code>{
+  &quot;id&quot;: &quot;0190c0de-0000-7000-8000-000000000001&quot;,
+  &quot;title&quot;: &quot;string&quot;,
+  &quot;body&quot;: &quot;string&quot;,
+  &quot;created_at&quot;: &quot;2026-01-01T09:00:00Z&quot;,
+  &quot;updated_at&quot;: &quot;2026-01-01T09:00:00Z&quot;
+}</code></pre></div>
+<h3 id="get-a-note"><a class="anchor" href="#get-a-note" aria-hidden="true" tabindex="-1">#</a>Get a note</h3>
+<div class="code" data-lang="http"><pre><code>GET /v1/notes/{id}</code></pre></div>
+<div class="table"><table><thead><tr><th>Parameter</th><th>In</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>id</code></td><td>path</td><td>string (uuid)</td><td>yes</td><td></td></tr></tbody></table></div>
+<div class="table"><table><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody><tr><td>200</td><td>The note. (<code>Note</code>)</td></tr><tr><td>404</td><td>Error (RFC 9457 problem details). (<code>Problem</code>)</td></tr></tbody></table></div>
+<div class="code" data-lang="bash"><pre><code>curl -sS 'https://notes.example.com/v1/notes/0190c0de-0000-7000-8000-000000000001'</code></pre></div>
+<p>Example response (200):</p>
+<div class="code" data-lang="json"><pre><code>{
+  &quot;id&quot;: &quot;0190c0de-0000-7000-8000-000000000001&quot;,
+  &quot;title&quot;: &quot;string&quot;,
+  &quot;body&quot;: &quot;string&quot;,
+  &quot;created_at&quot;: &quot;2026-01-01T09:00:00Z&quot;,
+  &quot;updated_at&quot;: &quot;2026-01-01T09:00:00Z&quot;
+}</code></pre></div>
+<h3 id="partially-update-a-note"><a class="anchor" href="#partially-update-a-note" aria-hidden="true" tabindex="-1">#</a>Partially update a note</h3>
+<div class="code" data-lang="http"><pre><code>PATCH /v1/notes/{id}</code></pre></div>
+<div class="table"><table><thead><tr><th>Parameter</th><th>In</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>id</code></td><td>path</td><td>string (uuid)</td><td>yes</td><td></td></tr></tbody></table></div>
+<p><strong>Request body</strong> (<code>application/json</code>, required): <code>NoteUpdate</code></p>
+<div class="table"><table><thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>title</code></td><td>string, nullable (1–200 chars)</td><td>no</td><td></td></tr><tr><td><code>body</code></td><td>string, nullable (0–10000 chars)</td><td>no</td><td></td></tr></tbody></table></div>
+<div class="table"><table><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody><tr><td>200</td><td>The updated note. (<code>Note</code>)</td></tr><tr><td>400</td><td>Error (RFC 9457 problem details). (<code>Problem</code>)</td></tr><tr><td>404</td><td>Error (RFC 9457 problem details). (<code>Problem</code>)</td></tr><tr><td>413</td><td>Error (RFC 9457 problem details). (<code>Problem</code>)</td></tr><tr><td>422</td><td>Validation failed; <code>errors</code> lists each invalid field. (<code>Problem</code>)</td></tr></tbody></table></div>
+<div class="code" data-lang="bash"><pre><code>curl -sS -X PATCH 'https://notes.example.com/v1/notes/0190c0de-0000-7000-8000-000000000001' \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;title&quot;:&quot;string&quot;,&quot;body&quot;:&quot;string&quot;}'</code></pre></div>
+<p>Example response (200):</p>
+<div class="code" data-lang="json"><pre><code>{
+  &quot;id&quot;: &quot;0190c0de-0000-7000-8000-000000000001&quot;,
+  &quot;title&quot;: &quot;string&quot;,
+  &quot;body&quot;: &quot;string&quot;,
+  &quot;created_at&quot;: &quot;2026-01-01T09:00:00Z&quot;,
+  &quot;updated_at&quot;: &quot;2026-01-01T09:00:00Z&quot;
+}</code></pre></div>
+<h3 id="delete-a-note"><a class="anchor" href="#delete-a-note" aria-hidden="true" tabindex="-1">#</a>Delete a note</h3>
+<div class="code" data-lang="http"><pre><code>DELETE /v1/notes/{id}</code></pre></div>
+<div class="table"><table><thead><tr><th>Parameter</th><th>In</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>id</code></td><td>path</td><td>string (uuid)</td><td>yes</td><td></td></tr></tbody></table></div>
+<div class="table"><table><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody><tr><td>204</td><td>Deleted.</td></tr><tr><td>404</td><td>Error (RFC 9457 problem details). (<code>Problem</code>)</td></tr></tbody></table></div>
+<div class="code" data-lang="bash"><pre><code>curl -sS -X DELETE 'https://notes.example.com/v1/notes/0190c0de-0000-7000-8000-000000000001'</code></pre></div>
+<h2 id="schemas"><a class="anchor" href="#schemas" aria-hidden="true" tabindex="-1">#</a>Schemas</h2>
+<h3 id="status"><a class="anchor" href="#status" aria-hidden="true" tabindex="-1">#</a>Status</h3>
+<div class="table"><table><thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>status</code></td><td>string</td><td>yes</td><td></td></tr></tbody></table></div>
+<h3 id="version"><a class="anchor" href="#version" aria-hidden="true" tabindex="-1">#</a>Version</h3>
+<div class="table"><table><thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>version</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>commit</code></td><td>string</td><td>yes</td><td></td></tr></tbody></table></div>
+<h3 id="note"><a class="anchor" href="#note" aria-hidden="true" tabindex="-1">#</a>Note</h3>
+<div class="table"><table><thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>id</code></td><td>string (uuid)</td><td>yes</td><td>UUIDv7</td></tr><tr><td><code>title</code></td><td>string (1–200 chars)</td><td>yes</td><td></td></tr><tr><td><code>body</code></td><td>string (0–10000 chars)</td><td>yes</td><td></td></tr><tr><td><code>created_at</code></td><td>string (date-time)</td><td>yes</td><td>RFC 3339, UTC</td></tr><tr><td><code>updated_at</code></td><td>string (date-time)</td><td>yes</td><td>RFC 3339, UTC</td></tr></tbody></table></div>
+<h3 id="notecreate"><a class="anchor" href="#notecreate" aria-hidden="true" tabindex="-1">#</a>NoteCreate</h3>
+<div class="table"><table><thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>title</code></td><td>string (1–200 chars)</td><td>yes</td><td></td></tr><tr><td><code>body</code></td><td>string (0–10000 chars)</td><td>no</td><td></td></tr></tbody></table></div>
+<h3 id="noteupdate"><a class="anchor" href="#noteupdate" aria-hidden="true" tabindex="-1">#</a>NoteUpdate</h3>
+<p>Absent (or null) fields are left unchanged.</p>
+<div class="table"><table><thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>title</code></td><td>string, nullable (1–200 chars)</td><td>no</td><td></td></tr><tr><td><code>body</code></td><td>string, nullable (0–10000 chars)</td><td>no</td><td></td></tr></tbody></table></div>
+<h3 id="notelist"><a class="anchor" href="#notelist" aria-hidden="true" tabindex="-1">#</a>NoteList</h3>
+<div class="table"><table><thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>items</code></td><td>Note[]</td><td>yes</td><td></td></tr><tr><td><code>next_cursor</code></td><td>string, nullable</td><td>yes</td><td>Pass as <code>cursor</code> to get the next page; null on the last page.</td></tr></tbody></table></div>
+<h3 id="problem"><a class="anchor" href="#problem" aria-hidden="true" tabindex="-1">#</a>Problem</h3>
+<div class="table"><table><thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td>string (uri-reference)</td><td>yes</td><td><code>about:blank</code> or https://example.com/problems/&lt;slug&gt;</td></tr><tr><td><code>title</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>status</code></td><td>integer (400–599)</td><td>yes</td><td></td></tr><tr><td><code>detail</code></td><td>string</td><td>no</td><td></td></tr><tr><td><code>instance</code></td><td>string</td><td>no</td><td>The request path.</td></tr><tr><td><code>errors</code></td><td>object[]</td><td>no</td><td>Present on 422 validation problems.</td></tr></tbody></table></div>
+      </div>
+      <nav class="pager" aria-label="Previous and next"><a class="prev" href="../api/"><span>Previous</span>Use the API</a><a class="next" href="../connect-assistant/"><span>Next</span>Connect your AI assistant</a></nav>
+      <footer class="page-foot"><p>Notes is the example product the My-Skills templates generate. These docs were written with the product-docs skill.</p><p><a href="../llms.txt">llms.txt</a> · <a href="../api-reference.md">This page as Markdown</a></p></footer>
+    </article>
+  </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#operations">Operations</a></li><li class="l3"><a href="#liveness-no-dependency-checks">Liveness (no dependency checks)</a></li><li class="l3"><a href="#readiness-the-database-answers-a-ping-within-2s">Readiness (the database answers a ping within 2s)</a></li><li class="l3"><a href="#build-version-and-commit">Build version and commit</a></li><li class="l2"><a href="#notes">Notes</a></li><li class="l3"><a href="#list-notes-newest-first">List notes, newest first</a></li><li class="l3"><a href="#create-a-note">Create a note</a></li><li class="l3"><a href="#get-a-note">Get a note</a></li><li class="l3"><a href="#partially-update-a-note">Partially update a note</a></li><li class="l3"><a href="#delete-a-note">Delete a note</a></li><li class="l2"><a href="#schemas">Schemas</a></li><li class="l3"><a href="#status">Status</a></li><li class="l3"><a href="#version">Version</a></li><li class="l3"><a href="#note">Note</a></li><li class="l3"><a href="#notecreate">NoteCreate</a></li><li class="l3"><a href="#noteupdate">NoteUpdate</a></li><li class="l3"><a href="#notelist">NoteList</a></li><li class="l3"><a href="#problem">Problem</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+</body>
+</html>
