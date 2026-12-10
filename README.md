@@ -25,6 +25,12 @@ The page footage is captured frame by frame by `scripts/demo-capture.mjs`, so ev
 
 `website-build` + `motion-dev` + `nano-banana`: built like a car commercial, from one round of intake questions. A drone shot of a coupe on a mountain pass plays (AI film of a fictional car), then your scroll drives it into the engine bay, where the filmed engine becomes a 3D V12 built in code and lifts out of the car. It comes apart slowly; drag it any way and click parts to see what they do. [How it's made](examples/04-exploded-engine/README.md).
 
+### A travel brand site (recipe B)
+
+[![A small-group travel site: a layered hero with a trip finder, then a route map that draws as you scroll](examples/media/travel-site.gif)](examples/media/travel-site.mp4)
+
+`website-build` recipe B, the service brand site: a layered hero that settles into a card with a trip finder, destination tiles, a route map that draws stop by stop while photo cards deal in, tour cards from one data file, and an enquiry. A fictional brand; images made with AI. [▶ Watch the 48 s scroll](examples/media/travel-site.mp4) · [the recipe](skills/website-build/references/recipes.md). The page's source isn't in this repo; the recipe is how to build one.
+
 ## What you get
 
 Real output from the templates and skills, trimmed. Everything below was run, not written by hand.
