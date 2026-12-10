@@ -16,7 +16,14 @@ If your harness cannot load skills by name, open `../<skill>/SKILL.md` relative 
 - Then follow the matching recipe in `references/recipes.md`: the **product showcase** (film that plays, scroll
   into the product, the 3D model lifts out of the film, comes apart, drag and click to learn) or the **service brand
   site** (depth hero with a finder, proof row, tiles, one pinned signature scene, listing and detail pages from one
-  data file, enquiry). Each recipe lists its assets, its build order and its checks.
+  data file, enquiry). For a person's own site: the **workbench portfolio** (the bench from above comes apart, a
+  phone on it plays the real work, then a sideways strip with a phone beside it) or the **two-sided split** (two
+  plates, the person across a draggable divider that swaps their outfit, a row-for-row ledger, one side takes the
+  page). Each recipe lists its assets, its build order and its checks; C and D have starter files in
+  `references/starters/`.
+- **One idea per page, followed all the way through** (`references/recipes.md`, "What made these work"). Every
+  section serves the one signature idea or is set in its terms; a page that stacks several unrelated moves reads as
+  generated however good each move is.
 - Who is the business, who visits, what the one action is (book, call, order, enquire).
 - Collect only **real** facts: name, suburb, hours, services, prices, photos. Anything unknown becomes a visible placeholder such as `[ABN]` or `[price]`, and you list them at the end.
 - **Rebrand, don't reinvent.** A site or demo for a real business (a client, or a prospect you hope to win) uses that business's own brand: logo colours, fonts, photos, prices and hours, read from their site, Google profile and socials, never from memory. A fictional showcase demo copies the design system (palette, type, components) of a proven demo you already have, and changes only the name, copy and images. Either way, start from the closest recipe in `references/recipes.md` and change the subject. Never invent a palette: agent-picked themes (teal and gold, sage and coral, oat paper and a didone) all converge on the same generated look. With only brand colours known, take the neutrals as tints of the brand's dark colour and the type and components from the proven demo; if text on the accent fails contrast, put the dark brand colour on it instead of white. A rebrand still clears the Floor (step 2): whatever the source demo does that breaks it (eyebrow labels, say) goes.
@@ -32,12 +39,15 @@ If your harness cannot load skills by name, open `../<skill>/SKILL.md` relative 
 
 ## 3. Assets: `nano-banana` (paid, so ask first; the intake budget counts as asking)
 - Prefer the client's own photos and footage. Generated images are for depth planes, exploded product layers and gaps.
+- **Plan about 7 to 10 purpose-made images per page** in the brief, each with a job (plate, cut-out, state, section
+  picture), all in one light and lens. A page with none reads as generated; the recipes list theirs.
 - **Never generate without the user's OK.** Write the prompts and the count first ("Needs you: approve N images, about US$X").
 - Label AI images plainly ("Images made with AI"), never as photos of the real venue. Match the real product.
 - Video: generated with `nano-banana/scripts/omni-video.mjs` or supplied. H.264 with short keyframe gaps (`-g 1` to `-g 4`) for scrubbing, no audio, a poster image, and a smaller file for phones.
 - **Quality floor.** Media quality is the first thing a visitor judges, so it beats file size on a showcase.
   - Encode films from the highest-quality source, never from an earlier re-encode, and never below the source's resolution.
   - Use CRF 16 to 18 with the slow preset, at least 4 to 8 Mbps for 1080p screen content, and `-movflags +faststart`.
+  - A showcase film is 1920×1080 or larger. 960×540 under 1 Mbps visibly sank a page that was otherwise good.
   - Film to play (not scrub): keyframes every 1 to 2 s, and no transforms or filters on it while it plays.
   - Shoot screenshots at `deviceScaleFactor: 2` and serve them with `srcset`.
   - Compare one frame of each film, and each image, at 100% against its source. Anything visibly softer goes back.
@@ -51,7 +61,7 @@ If your harness cannot load skills by name, open `../<skill>/SKILL.md` relative 
 - Plain warm copy, short sentences. Lead with the customer's outcome. No hype words.
 - SEO basics: unique `<title>` and meta description, Open Graph tags, JSON-LD `LocalBusiness` (facts must match the visible copy), `robots.txt`, `sitemap.xml`. Demos get `noindex`.
 - **Never name the tools.** No tool, model, library or skill names anywhere a visitor can see: copy, alt text, captions, HTML/CSS/JS comments, file and folder names, data files, view-source. Vendored engines and libraries go in `assets/vendor/` under neutral names (`scenes.js`, `anim.js`), licence text kept. Lint the source, then ship a copy with comments stripped from HTML, CSS and JS (that removes the template's header and the lint stamp too). "Images made with AI" in the footer is the honest label. Prompt logs, briefs and build notes live in `docs/`, outside the served folder.
-- **Booking and enquiry forms fit one screen on desktop** (`references/recipes.md`, "Both").
+- **Booking and enquiry forms fit one screen on desktop** (`references/recipes.md`, "Every recipe").
 
 ## 5. Motion: scroll-craft devices + `motion-dev`
 - Scroll devices (scrub, pin, pan, reveal, parallax, kinetic) come from the scroll-craft engine. Motion 15.0.2 (`motion-dev/vendor/motion/`) handles hover, press, `inView` and spring-driven signature moves. Never both on one element.
