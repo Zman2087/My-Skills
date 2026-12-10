@@ -18,7 +18,7 @@ node scripts/nanobanana.mjs key layer.png --colour 00ff00  # flat background -> 
 - **Cost (Dec 2026):** about US$0.034 at 1K, US$0.05 at 2K and US$0.11 at 4K per image; batch is half price. `--max` (default 4) caps each run.
 
 ## Spend rule
-Ask before generating anything. Write the prompts into `assets/prompts.md`, then say: "Needs you: approve N images (~US$X)."
+Ask before generating anything. Write the prompts into `docs/prompts.md` (outside the served folder: shipped pages never name the tools, see `website-build` step 4), then say: "Needs you: approve N images (~US$X)."
 Unattended or scheduled agents never generate. They leave the prompts for the user.
 
 ## How to get usable output
@@ -27,7 +27,7 @@ Unattended or scheduled agents never generate. They leave the prompts for the us
 - Hero depth planes: far (background, no subject), mid (subject) and near (foreground blur element), each its own image.
 - Describe like a photographer: lens, light direction, time of day, surface, colour palette (use the site's tokens). End prompts with "photorealistic, no text, no watermark, no logos".
 - Export for the web: `cwebp -q 82` or AVIF, width 2x the largest display size, and record each file's `w`/`h` for the HTML.
-- AI images are labelled as illustrations on the page, never presented as photos of the real venue.
+- AI images are labelled on the page in plain words ("Images made with AI"), never presented as photos of the real venue, and never with the model's name. Output files get plain names (`hero-far.webp`), not the tool's.
 
 ## Video from your images (Gemini Omni)
 `scripts/omni-video.mjs` turns one image (or a first and a last frame) into a clip with `gemini-omni-1.2-flash`:
@@ -45,4 +45,4 @@ node scripts/omni-video.mjs clip.mp4 --prompt shot.txt --first car.png --last cu
   ("an original design that resembles no real maker") as well as what it is not.
 - The clip has audio; strip it (`-an`). For scroll scrubbing re-encode H.264 with short keyframe gaps
   (`-g 4 -keyint_min 1 -sc_threshold 0 -movflags +faststart`), 1600 wide for desktop and 960 for phones.
-- Label it on the page as AI-generated video.
+- Label it on the page as video made with AI, with no model name.

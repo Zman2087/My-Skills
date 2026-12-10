@@ -46,7 +46,7 @@ Under explicit delegation ("just fix it"), carry on. Otherwise show the read and
 2. **Hierarchy:** pass the squint test (taste.md). One primary element per screen. Type scale, spacing rhythm, measure 60–75ch, vary the anchor (lead, trail, split, not centred everywhere).
 3. **Surface:** tokens only; no gradient text, glows, glass as decoration, coloured left bars, cards inside cards; a scrim only behind the text.
 4. **Hero depth:** rebuild as planes per `hero-depth.md` with the client's own photos (cut-outs) or approved Nano Banana plates, with a separate phone composition.
-5. **Motion:** scroll devices carry the motion (scroll-craft engine `data-sc-*`, or Motion `scroll()`); everything else is small (UI under 300ms, ease-out, no `scale(0)`). House rules from motion-dev: smoothed progress, room per pin, **whatever opens out folds back in** before the next section. Reduced motion means fewer and gentler, not zero.
+5. **Motion:** scroll devices carry the motion (scroll-craft engine `data-sc-*`, or Motion `scroll()`); everything else is small (UI under 300ms, ease-out, no `scale(0)`). House rules from motion-dev (Rules 5–13): smoothed progress, room per pin, **whatever opens out folds back in** before the next section, no layer edges in a layered hero, no layout shift from JS-added classes. Reduced motion means fewer and gentler, not zero.
 6. **Rework only:** new grammar and device per beat, one peak with the biggest span, one bespoke signature move, a close that resolves. Clear the fingerprint gate (`uniqueness.md`).
 7. **Assets:** re-encode scrub clips with `../scroll-craft/scripts/encode.sh` (dense GOP, no audio, a phone version). Generating new images is a spend, so ask first (`nano-banana`).
 
@@ -57,6 +57,7 @@ node scripts/slopscan.mjs <site>                                     # 0 FAIL; e
 node ../site-qa/scripts/clip-check.mjs <site> index.html
 node ../scroll-craft/scripts/shoot.mjs --url http://localhost:4500 --out lab/after            # + --width 390 --height 844, + --reduced-motion
 ```
+Then the rest of the `site-qa` table (Lighthouse, `page-check.mjs` cls, hero-edges, form-fit, names).
 Then the feel check again, cold: one word per section, compared with the intended curve. Put `lab/before/sheet.png` and `lab/after/sheet.png` side by side and look at them.
 
 ## Report

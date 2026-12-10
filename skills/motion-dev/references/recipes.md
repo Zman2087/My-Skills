@@ -50,7 +50,7 @@ entrance entirely when `useReducedMotion()` is true.
 
 <a id="sequence"></a>
 ## 1. Sequence and stagger
-**Use for:** hero entrances, a card row arriving, a state change that has several beats. Catalogue group 1.
+**Use for:** a section or card row arriving, a hero's secondary lines, a state change that has several beats. Never start the hero's largest element at `opacity: 0` (SKILL.md rule 12). Catalogue group 1.
 
 ```html
 <section data-recipe="sequence">

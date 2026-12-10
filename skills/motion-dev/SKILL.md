@@ -9,8 +9,8 @@ Motion is the only animation *library* for our pages (no GSAP, Lenis or CDNs). V
 
 ## The file
 - Self-hosted UMD build, version **15.0.2**, MIT licence, shipped in this skill: `vendor/motion/motion.js` (+ `LICENSE.md`).
-  Copy both into the page's own `assets/` folder (pages must not load anything from outside their own folder, and never from a CDN).
-- `<script src="assets/motion.js" defer></script>`, then `assets/scroll-smooth.js` (from this skill, see rule 9), then your own `assets/site.js` (all `defer`). It exposes `window.Motion`.
+  Copy both into the page's own `assets/vendor/` folder under a neutral name, e.g. `assets/vendor/anim.js` with its licence beside it (pages load nothing from outside their own folder, never from a CDN, and never name the tools: `website-build` step 4).
+- `<script src="assets/vendor/anim.js" defer></script>`, then `assets/scroll-smooth.js` (from this skill, see rule 9), then your own `assets/site.js` (all `defer`). It exposes `window.Motion`.
 - To upgrade: see "Keeping current" below.
 
 ## API (verified against the 15.0.2 type definitions)
@@ -46,7 +46,8 @@ with its APIs and whether it is Motion+.
 
 | Goal | Technique | Recipe |
 |---|---|---|
-| Hero or section arrives with several beats | sequence + stagger | `sequence` |
+| Section arrives with several beats | sequence + stagger (never on the hero's largest element, rule 12) | `sequence` |
+| A tile or card grid arrives with presence | scroll-linked fly-in from off-screen | rule 11 |
 | Content fades up as you reach it | `inView` reveal (one style per page) | `reveal` |
 | Reading progress, depth, a scene that plays with scroll | `scroll()` + scroll-smooth.js, pin opens and folds back | `scroll-linked` |
 | Buttons and cards feel tactile | `hover` / `press` springs | `gestures` |
@@ -76,12 +77,13 @@ APIs marked `*` in the catalogue (`splitText`, `AnimateNumber`, `Ticker`, `Carou
 2. **Animate only `transform` and `opacity`** (x, y, scale, rotate, opacity, plus CSS custom properties). Never width/height/top/left.
 3. **No text clipping.** Masked headline reveals keep descender padding (`padding-bottom: .12em` on the mask, offset with a negative margin), and run `site-qa/scripts/clip-check.mjs` after.
 4. **Scroll-linked = `scroll()`, entrances = `inView()`.** No scroll event listeners, no hand-rolled IntersectionObserver for motion.
-5. **One peak per page.** Restraint everywhere else: 0.5–0.9s, ease `[0.22, 1, 0.36, 1]`, small distances (12–32px).
+5. **One peak per page, and a showcase shows off.** On a showcase or sales demo the motion is the pitch: big depth separation, 3D tilt, strong section transitions, hover and drag. Subtle reads as nothing. Bold means big and slow, never fast or jumpy (rule 9). UI feedback (hover, press, menus) stays small and quick: 12–32px, under 0.3s, ease `[0.22, 1, 0.36, 1]`. Pointer-driven depth and tilt run only under `(hover: hover) and (pointer: fine)`.
 6. **Exploded / layered product scrolls** (the "pulling apart" demo): a pinned stage (`position: sticky; height: 100vh` inside a ~300vh section),
    one `<img>` per layer stacked absolutely, then one `scroll()` driving each layer's `y`, `scale`, `rotate` and `opacity` apart and back.
    Layers come from scroll-craft's hero-depth method; generate them with the `nano-banana` skill (ask before spending).
    Phones get their own, shorter sequence (fewer layers, smaller travel), not a scaled-down desktop one.
-7. Check 60fps by eye in a recording at 390px and desktop; no layout shift (CLS 0).
+7. **No layout shift.** Check 60fps by eye in a recording at 390px and desktop, and CLS < 0.1 at desktop and mobile (aim ≤ 0.01; `site-qa` `page-check.mjs cls`). When a pinned or "live" layout depends on a class JS adds, add it before first paint with a tiny inline script at the top of `<head>`, or reserve the space in CSS (moving one such class into `<head>` took a page from CLS 0.31 to 0.005):
+   `<script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion")</script>`
 8. **Accordion: every expansion contracts before the hand-off**. A pinned sequence that opens out
    (planes spreading, cards fanning, layers exploding) must fold back in during its last ~25% of scroll, so the scene
    closes neatly as the next section arrives: open → short hold → close. Never end a pin on the fully open state,
@@ -89,6 +91,17 @@ APIs marked `*` in the catalogue (`splitText`, `AnimateNumber`, `Ticker`, `Carou
    (it starts rising while the planes fold in) so there is no gap. Use one eased curve for open and close
    (e.g. p<.5 ? smooth(seg(p,a,b)) : 1-smooth(seg(p,c,d))), and keep entrance reveals the same way: what fans out folds back.
 9. **Never let a scroll scene jump: smooth it and give it room** (a "too fast, doesn't feel smooth" scene is the most common complaint). Prepend `scroll-smooth.js` (in this skill folder) to the page's motion script so scroll-linked progress eases toward the scroll position (~170ms) instead of snapping with each wheel notch; it also drives animate()-to-scroll() timelines. Give each phase of a pin real travel (a hero with open/hold/close needs ~200–300svh desktop, ~165–240svh phone), and keep reveals at ~0.9s with ~0.09s staggers.
+10. **A layered hero never shows a layer's own edges**, at any scroll position, pointer extreme or width. Bleed every layer that touches a hero edge past the viewport, oversize it to cover its whole travel and scale (`inset: -12%` for ±10% travel; never scale below 1 where an edge would come into view), and feather any edge that has to sit inside the frame with a `mask-image` gradient. A cut-out's hard edge (the bottom of a foreground) goes off-screen. Check with `site-qa` `page-check.mjs hero-edges`.
+11. **Tile and card grids may fly in from off-screen.** Alternate left, right and below; opacity 0 → 1 and a slight rotation (3–6°) tied to scroll progress through `scroll()` + `scroll-smooth.js`, so each tile lands exactly in its grid cell and stays landed (this is content arriving, not a scene, so it does not fold back). Phones get shorter travel (about a third of the desktop distance), and the section has `overflow-x: clip` so nothing ever scrolls sideways.
+    ```js
+    tiles.forEach((el, i) => {
+      const [x, y] = [["-60vw", "0vh"], ["60vw", "0vh"], ["0vw", "40vh"]][i % 3]; // phones: -20vw, 20vw, 15vh
+      scroll(animate(el, { x: [x, "0vw"], y: [y, "0vh"], rotate: [i % 2 ? 5 : -5, 0], opacity: [0, 1] }, { ease: "linear" }),
+        { target: el, offset: ["start end", "start 0.62"] });
+    });
+    ```
+12. **The hero's largest element paints at once.** An entrance that starts the hero image or headline at `opacity: 0` held mobile LCP back by about 6 seconds. Keep the LCP element visible in the HTML and CSS from the first frame and animate around it: a slow scale settle, planes that part, secondary lines that rise.
+13. **Animate a wrapper, not a form.** A control named `style`, `action`, `method` or `submit` shadows the form's own property (`form.style` returns the input), so motion code writing to `form.style` breaks. Wrap the form in a `div` and animate that; `page-check.mjs form-fit` warns on those names.
 
 ## Keeping current
 Motion adds examples and APIs often. When asked to refresh, or before relying on the catalogue for something new:

@@ -41,8 +41,9 @@ one data file.
 **Journey.** Depth hero → it settles into an inset card with the finder → proof row → category tiles → one pinned
 signature scene → featured cards → about → one call to action → footer.
 
-1. **Depth hero**: three image planes (far, mid, near cut-out, `nano-banana` with a chroma key for the near
-   plane) that part slowly on scroll, then the full-bleed hero settles into a rounded inset card. The headline is
+1. **Depth hero**: three image planes (far, mid, near cut-out: the business's own photos cut out, or `nano-banana`
+   with a chroma key for the near plane) that part slowly on scroll, every plane bled past the edges
+   (motion-dev rule 10), then the full-bleed hero settles into a rounded inset card. The headline is
    one plain line; the sub line says who, where and how.
 2. **Finder in the hero**: three selects that map to the data (where, how long, what style) and one button that
    opens the listing page with those filters in the query string. The first thing a visitor can do is the job
@@ -50,6 +51,7 @@ signature scene → featured cards → about → one call to action → footer.
 3. **Proof row**: four short facts that are true (group size, nights per stop, places covered, number of
    offers). No invented ratings, no logos you don't have.
 4. **Category tiles**: photo tiles with a name and a live count from the data, each linking to the filtered list.
+   They can fly in from off-screen (motion-dev rule 11).
 5. **Signature scene** (the peak, pinned): a drawn SVG map or process diagram that animates as you scroll. For
    travel, the route draws stop to stop while the camera eases in on each stop and a stack of photo cards deals
    one per stop (days, place, one line), then pulls back to the whole route. For a trade, the same scene is the
@@ -59,13 +61,17 @@ signature scene → featured cards → about → one call to action → footer.
 7. **About**: one real photo or a labelled illustration, two short paragraphs, two or three facts.
 8. **Call to action**: one dark inset panel, one line, a primary and a secondary button.
 9. **Pages from one data file** (`data/*.js`): list page with filters read from the query string, detail page
-   from `?id=`, category page, enquiry form. In a demo the form says it sends nothing; for a client, wire it to the
-   backend you deploy and test it.
+   from `?id=`, category page, booking or enquiry form. In a demo the form says it sends nothing; for a client, wire
+   it to the backend you deploy and test it.
 10. **Check**: `site-qa` on every page at desktop and phone, the finder round-trip (pick, submit, filtered list),
     a detail page for every item, the pinned scene at slow and fast scroll, reduced motion and no-JS.
 
 ## Both
 - Copy is plain and short; facts are real or a visible placeholder; generated images and film are labelled.
+- **Booking and enquiry forms fit one screen on desktop**: options side by side (chips or a segmented row, not a
+  long list), fields in two columns, a short textarea (3 rows). The header's "Book" link lands with the whole form
+  visible under the sticky header (`scroll-padding-top` on `html` = header height plus a gap). Checked at 1280×720,
+  1440×900 and 1920×1080 with `site-qa` `page-check.mjs form-fit`.
 - Whatever opens out folds back in before the next section; motion eases toward its scroll target (about 0.14 s)
   so a fast wheel never jitters.
 - Ship to a preview first; production only on the user's say-so.
