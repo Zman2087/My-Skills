@@ -35,6 +35,14 @@ If your harness cannot load skills by name, open `../<skill>/SKILL.md` relative 
 - **Never generate without the user's OK.** Write the prompts and the count first ("Needs you: approve N images, about US$X").
 - Label AI images plainly ("Images made with AI"), never as photos of the real venue. Match the real product.
 - Video: generated with `nano-banana/scripts/omni-video.mjs` or supplied. H.264 with short keyframe gaps (`-g 1` to `-g 4`) for scrubbing, no audio, a poster image, and a smaller file for phones.
+- **Quality floor.** Media quality is the first thing a visitor judges, so it beats file size on a showcase.
+  - Encode films from the highest-quality source, never from an earlier re-encode, and never below the source's resolution.
+  - Use CRF 16 to 18 with the slow preset, at least 4 to 8 Mbps for 1080p screen content, and `-movflags +faststart`.
+  - Film to play (not scrub): keyframes every 1 to 2 s, and no transforms or filters on it while it plays.
+  - Shoot screenshots at `deviceScaleFactor: 2` and serve them with `srcset`.
+  - Compare one frame of each film, and each image, at 100% against its source. Anything visibly softer goes back.
+  - With no budget for new images, say what that costs the page instead of quietly downgrading.
+- **Lint is a floor, not the goal.** Never change real content, such as a product name or a person's words, or remove a working design choice just to clear a lint gate. Explain the exception instead.
 
 ## 4. Build: `scroll-craft` Step 4
 - Rebranding a proven demo: start from its files and keep its scroll machinery. Otherwise start from `scroll-craft/references/template.html`, copy `engine/scrollcraft.{js,css}` in with the code unchanged (served as `assets/vendor/scenes.{js,css}`, see "Never name the tools"), theme with tokens, write real markup with `data-sc-*` acts. Read `taste.md` before writing markup.
