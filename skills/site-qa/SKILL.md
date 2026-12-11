@@ -20,7 +20,7 @@ Run everything, read the output, and look at the screenshots yourself. "Should b
 | Links and assets | no 404s in the network log, no console errors | clean |
 | Facts | every number, name, price and review traces to the brief | no invented facts |
 
-Playwright once per machine: `npm i -g playwright && npx playwright install chromium`.
+Playwright once per machine: `npm i -g playwright && npx playwright install chromium webkit` (phone-check needs WebKit, Safari's engine).
 
 ## What to look for in screenshots
 - Text over busy imagery with poor contrast. Headline descenders cut by masks. Orphans in H1s.
