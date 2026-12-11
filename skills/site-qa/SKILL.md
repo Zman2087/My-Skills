@@ -16,6 +16,7 @@ Run everything, read the output, and look at the screenshots yourself. "Should b
 | Reduced motion | Playwright `reducedMotion: "reduce"` | everything visible, no pins, no dead scroll |
 | JS off | Playwright `javaScriptEnabled: false` | all content readable |
 | Overflow | at 320px: `document.documentElement.scrollWidth <= innerWidth` | true |
+| Real iPhones | `node scripts/phone-check.mjs <base-url> /,/page/ [--devices se,15,max]` (WebKit as iPhone SE, 15 and 15 Pro Max with Safari's bars showing; slow scroll, a screenshot every step) | 0 FAIL: no text over text, nothing covering text on the first screen or at the end of the page (chat buttons, contact bars), no sideways scroll, no visible text under 12px. Then look at every screenshot: a script can't judge contrast of text on a photo |
 | Lighthouse (mobile) | `npx lighthouse <url> --preset=perf --form-factor=mobile` and the a11y category | perf ≥ 90, a11y 100, CLS 0 |
 | Links and assets | no 404s in the network log, no console errors | clean |
 | Facts | every number, name, price and review traces to the brief | no invented facts |
