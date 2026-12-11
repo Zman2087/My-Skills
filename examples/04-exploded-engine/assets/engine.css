@@ -102,7 +102,7 @@ h2 { font-size: clamp(36px, 5vw, 80px); }
   .live .inside h2, .live .apart h2, .live .round h2 { bottom: calc(6svh + 86px); font-size: 34px; }
   .live .strokes li { font-size: 18px; }
   .live .drive .lines > * { bottom: auto; top: 84px; }
-  .live .label { font-size: 11px; padding: 5px 8px 5px 16px; }
+  .live .label { font-size: 13px; padding: 9px 10px 9px 18px; }
   .live .label::before { left: 6px; }
   .live .pad { inset: 10svh 0 40svh 0; }
   .live .drive .film { object-position: 62% 50%; }
