@@ -215,6 +215,11 @@ every recipe.
   long list), fields in two columns, a short textarea (3 rows). The header's "Book" link lands with the whole form
   visible under the sticky header (`scroll-padding-top` on `html` = header height plus a gap). Checked at 1280×720,
   1440×900 and 1920×1080 with `site-qa` `page-check.mjs form-fit`.
+- **Phones get a simpler page, not a squeezed one.** Walk it at 390×844 as a visitor before calling it done:
+  - **No text over moving imagery.** Put captions on a solid band (one fixed band, faded in with the scene, not one per section, which slides across the picture at hand-offs). Put the subject in the top part of the screen and the words below it. Over a film, the scrim behind the words is at least 0.9 opacity.
+  - **The subject fits the width.** Pull the 3D camera back by about `1 / aspect` on tall screens.
+  - **Cut what is tiny.** Drop readouts and stat strips under 13px rather than shrinking them.
+  - **Shorten the scroll.** Pinned scenes run at about 60% of their desktop length. Aim for a phone page under about 15 screens.
 - Whatever opens out folds back in before the next section; motion eases toward its scroll target (about 0.14 s)
   so a fast wheel never jitters.
 - Ship to a preview first; production only on the user's say-so.

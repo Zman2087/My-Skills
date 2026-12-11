@@ -311,7 +311,7 @@ function main() {
   // Drive: the drone shot plays by itself, then scroll drives the car shot into the engine bay. In the bay's last
   // frame the 3D engine appears exactly over the filmed one, then lifts up and out of the car.
   const drive = document.querySelector("#drive"), film = drive.querySelector(".film"), veil = document.querySelector(".veil");
-  const glBg = document.querySelector(".gl-bg");
+  const glBg = document.querySelector(".gl-bg"); const band = document.querySelector(".band");
   const CLIP1 = 8; // seconds: the drone shot; the car shot follows it in the same file
   // The two red cam covers in the film's last frame (centres, as fractions of the frame), measured from the frame.
   const BAY = { l: [0.518, 0.6], r: [0.646, 0.592] };
@@ -415,7 +415,7 @@ function main() {
   function viewOffset(k) {
     if (Math.abs(k - offAt) < 0.002) return;
     offAt = k; const w = innerWidth, h = innerHeight;
-    if (w / h > 1.1) camera.setViewOffset(w, h, -w * 0.14 * k, 0, w, h); else camera.setViewOffset(w, h, 0, h * 0.1 * k, w, h);
+    if (w / h > 1.1) camera.setViewOffset(w, h, -w * 0.14 * k, 0, w, h); else camera.setViewOffset(w, h, 0, h * 0.17 * k, w, h); // tall screens: engine in the top part, captions on the band below
     camera.updateProjectionMatrix();
   }
   addEventListener("resize", resize); resize();
@@ -454,6 +454,7 @@ function main() {
     // The engine is on screen from the end of the drive until the end of the page.
     const glTarget = pd > 0.58 && pr < 0.99 ? 1 : 0; glShown += (glTarget - glShown) * (1 - Math.exp(-dt / 0.2));
     live.style.opacity = (glShown * (pi > 0 || pa > 0 || pr > 0 ? 1 : appear)).toFixed(3);
+    band.style.opacity = (glShown * lift).toFixed(3); // phones: a solid band under the captions once the engine is out of the car
     const holding = pa > 0.4 && pa < 0.7 && pr <= 0;
     interactive = holding || (pr > 0.02 && pr < 0.98);
     pads[0].style.pointerEvents = holding ? "auto" : "none";
@@ -508,7 +509,7 @@ function main() {
     else if (pi > 0.22) mix(K.in0, K.in1, smooth(pi, 0.22, 0.95));
     else mix(K.bay, K.in0, smooth(pi, 0, 0.22));
     viewOffset(pa > 0 || pr > 0 ? 1 : smooth(pi, 0.02, 0.22));
-    const fit = camera.aspect < 1 ? Math.min(1.75, 0.8 / camera.aspect) : 1;
+    const fit = camera.aspect < 1 ? Math.min(2.2, 1 / camera.aspect) : 1; // pull back on tall screens so the whole engine fits the width
     camera.position.copy(camPos).sub(camTgt).multiplyScalar(fit).add(camTgt);
     camera.lookAt(camTgt); camera.updateMatrixWorld();
 
