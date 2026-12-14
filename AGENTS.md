@@ -13,6 +13,7 @@ Read by every coding agent (Claude Code, Codex, Gemini CLI, Cursor, OpenCode, Co
 | Starting or driving a whole project (idea → release), or unsure which skill | `start-to-finish` |
 | Architecture, stack or design decisions, ADRs, design reviews | `architecture` |
 | Any code change, review or debugging | `eng-standards` + `secure-code` + the language skill |
+| Security audit, pen test or vulnerability review of a whole codebase, service or PR | `security-audit` |
 | New app, service, microservice, API or full-stack project | `new-app` (templates: go, python, java, node, web, fullstack, mcp-server, cli, expo-app, flutter-app) |
 | APIs, MCP servers, CLIs, webhooks, OAuth, third-party integrations | `integrations` |
 | Mobile apps (React Native / Expo, Flutter) | `mobile-app` |
