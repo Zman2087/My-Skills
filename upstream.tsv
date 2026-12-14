@@ -1,3 +1,4 @@
 # skill	repo	path in repo	pinned commit (updated by scripts/update-upstream.sh)
 hallmark	Nutlope/hallmark	skills/hallmark	04977e15f3df
 scroll-craft	nateherkai/scroll-craft	plugins/nateherk-design/skills/scroll-craft	75d81f74e836
+security-audit	cloudflare/security-audit-skill	skills/security-audit	5852f9472931

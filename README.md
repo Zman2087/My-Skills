@@ -207,6 +207,11 @@ Keep your own brand, client or business skills out of this repo: put them in a s
 
 **Security review, every time.** `install.sh` registers a Claude Code Stop hook: if a session has changed code in a git repo and the changes haven't been reviewed, Claude must run `/security-review` and the scan, fix findings, and mark the change set reviewed before it can finish. Other agents get the same rule through `AGENTS.md`, and every template enforces it again with pre-commit (gitleaks) and CI (`security.yml`, nightly). Opt out per shell with `MY_SKILLS_SECURITY_GATE=off`, or install with `--no-hooks`. If you install as a Claude Code plugin, the plugin registers the same hook; use one install method, not both.
 
+### Security audits
+| Skill | What it does | Source |
+|---|---|---|
+| `security-audit` | Cloudflare's defensive audit workflow: diff review, guidance, and full multi-agent audits (unit review, cross-unit pass, optional OSV dependency check that asks before any network use), with validators for findings and coverage. Needs Node 18+, git and a harness with sub-agents | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) (MIT) |
+
 ### Web design (scroll-craft is the standard)
 New pages: `website-build`. Existing pages: `slop-fix`.
 
@@ -228,9 +233,9 @@ New pages: `website-build`. Existing pages: `slop-fix`.
 ## Keeping it current
 - **Edit a skill:** change it here and commit. Every linked agent sees it immediately.
 - **Made a skill somewhere else?** `scripts/capture.sh` pulls real (non-linked) skill folders from `~/.claude/skills` and `~/.agents/skills` into the repo and re-links them. Check the diff before committing: anything private belongs in an extras folder.
-- **Upstream updates** (hallmark, scroll-craft): `scripts/update-upstream.sh` shows changes, `--apply` pulls them and re-applies the house overrides in `patches/` (`scripts/apply-house.sh`). Pins live in `upstream.tsv`. Change house rules for an upstream skill in `patches/<skill>-house.md`, never in its SKILL.md.
+- **Upstream updates** (hallmark, scroll-craft, security-audit): `scripts/update-upstream.sh` shows changes, `--apply` pulls them and re-applies the house overrides in `patches/` (`scripts/apply-house.sh`). Pins live in `upstream.tsv`. Change house rules for an upstream skill in `patches/<skill>-house.md`, never in its SKILL.md.
 - **Before committing:** `node scripts/validate.mjs` checks frontmatter and scans for secrets.
 - **Examples:** `scripts/demo-capture.mjs <site> <out> --video --webp` records screenshots, a scroll video and a full-width README preview (animated WebP, 15 fps; needs `img2webp` from libwebp) the same way every time.
 
 ## Licence
-MIT for this repo's own files (`LICENSE`). Vendored skills keep their own licences: `skills/hallmark/LICENSE`, `skills/scroll-craft/LICENSE`, `skills/motion-dev/vendor/motion/LICENSE.md` (all MIT). Example photos are credited in each example's `CREDITS.md`.
+MIT for this repo's own files (`LICENSE`). Vendored skills keep their own licences: `skills/hallmark/LICENSE`, `skills/scroll-craft/LICENSE`, `skills/security-audit/LICENSE`, `skills/motion-dev/vendor/motion/LICENSE.md` (all MIT). Example photos are credited in each example's `CREDITS.md`.
