@@ -24,6 +24,37 @@ index 8e36316..12495f5 100755
  MACRO_DIR = f"{LIBREOFFICE_PROFILE}/user/basic/Standard"
  
  ACCEPT_CHANGES_MACRO = """<?xml version="1.0" encoding="UTF-8"?>
+diff --git a/skills/docx/scripts/office/soffice.py b/skills/docx/scripts/office/soffice.py
+index 59b18d9..6197e79 100644
+--- a/skills/docx/scripts/office/soffice.py
++++ b/skills/docx/scripts/office/soffice.py
+@@ -57,7 +57,7 @@ def run_soffice(args: Iterable[str], **kwargs) -> subprocess.CompletedProcess:
+ 
+ 
+ 
+-_SHIM_SO = Path(tempfile.gettempdir()) / "lo_socket_shim.so"
++_SHIM_SO = Path(tempfile.gettempdir()) / f"lo_socket_shim_{os.getuid()}" / "lo_socket_shim.so"  # My-Skills patch: per-user folder
+ 
+ _DRAWN_FORMATS = frozenset(
+     {"pdf", "png", "jpg", "jpeg", "gif", "bmp", "tif", "tiff", "webp", "svg", "eps", "emf", "wmf"}
+@@ -144,10 +144,16 @@ def _needs_shim() -> bool:
+ 
+ 
+ def _ensure_shim() -> Path:
++    # My-Skills patch: the shim goes into LD_PRELOAD, so only trust one in a folder that is ours alone.
++    shim_dir = _SHIM_SO.parent
++    shim_dir.mkdir(mode=0o700, exist_ok=True)
++    st = shim_dir.stat()
++    if st.st_uid != os.getuid() or st.st_mode & 0o077:
++        raise RuntimeError(f"{shim_dir} must be owned by you with mode 0700")
+     if _SHIM_SO.exists():
+         return _SHIM_SO
+ 
+-    src = Path(tempfile.gettempdir()) / "lo_socket_shim.c"
++    src = shim_dir / "lo_socket_shim.c"
+     src.write_text(_SHIM_SOURCE, encoding="utf-8")
+     subprocess.run(
+         ["gcc", "-shared", "-fPIC", "-o", str(_SHIM_SO), str(src), "-ldl"],
 diff --git a/skills/docx/scripts/office/validators/__init__.py b/skills/docx/scripts/office/validators/__init__.py
 index db092ec..5238da8 100644
 --- a/skills/docx/scripts/office/validators/__init__.py

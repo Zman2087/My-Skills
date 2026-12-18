@@ -331,6 +331,9 @@ class ReviewHandler(BaseHTTPRequestHandler):
         super().__init__(*args, **kwargs)
 
     def do_GET(self) -> None:
+        if not self._local_host():
+            self.send_error(403)
+            return
         if self.path == "/" or self.path == "/index.html":
             # Regenerate HTML on each request (re-scans workspace for new outputs)
             runs = find_runs(self.workspace)
@@ -359,14 +362,18 @@ class ReviewHandler(BaseHTTPRequestHandler):
         else:
             self.send_error(404)
 
-    def _from_this_page(self) -> bool:
-        # My-Skills patch: only this viewer may write feedback (blocks other sites and DNS rebinding)
+    def _local_host(self) -> bool:
+        # My-Skills patch: answer only requests addressed to this local server (blocks DNS rebinding)
         port = self.server.server_address[1]
-        ok = {f"localhost:{port}", f"127.0.0.1:{port}"}
-        if self.headers.get("Host", "") not in ok:
+        return self.headers.get("Host", "") in {f"localhost:{port}", f"127.0.0.1:{port}"}
+
+    def _from_this_page(self) -> bool:
+        # My-Skills patch: only this viewer may write feedback (blocks other sites)
+        if not self._local_host():
             return False
+        port = self.server.server_address[1]
         origin = self.headers.get("Origin")
-        return origin is None or origin.split("://", 1)[-1] in ok
+        return origin is None or origin.split("://", 1)[-1] in {f"localhost:{port}", f"127.0.0.1:{port}"}
 
     def do_POST(self) -> None:
         if not self._from_this_page():
