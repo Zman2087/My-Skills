@@ -1,0 +1,17 @@
+diff --git a/skills/xlsx/scripts/office/validators/__init__.py b/skills/xlsx/scripts/office/validators/__init__.py
+index db092ec..5238da8 100644
+--- a/skills/xlsx/scripts/office/validators/__init__.py
++++ b/skills/xlsx/scripts/office/validators/__init__.py
+@@ -2,6 +2,12 @@
+ Validation modules for Word document processing.
+ """
+ 
++# My-Skills patch: documents being validated are untrusted, so no lxml parse in this package resolves
++# external entities or fetches anything (guards against XXE on lxml < 5).
++import lxml.etree as _etree
++
++_etree.set_default_parser(_etree.XMLParser(resolve_entities=False, no_network=True))
++
+ from .base import BaseSchemaValidator
+ from .docx import DOCXSchemaValidator
+ from .pptx import PPTXSchemaValidator

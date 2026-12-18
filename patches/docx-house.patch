@@ -1,0 +1,43 @@
+diff --git a/skills/docx/scripts/accept_changes.py b/skills/docx/scripts/accept_changes.py
+index 8e36316..12495f5 100755
+--- a/skills/docx/scripts/accept_changes.py
++++ b/skills/docx/scripts/accept_changes.py
+@@ -6,14 +6,20 @@ Requires LibreOffice (soffice) to be installed.
+ import argparse
+ import logging
+ import shutil
++import os
+ import subprocess
++import tempfile
+ from pathlib import Path
+ 
+ from office.soffice import get_soffice_env
+ 
+ logger = logging.getLogger(__name__)
+ 
+-LIBREOFFICE_PROFILE = "/tmp/libreoffice_docx_profile"
++# My-Skills patch: a per-user profile folder (was a fixed /tmp path that another local user could pre-seed with a macro).
++LIBREOFFICE_PROFILE = os.path.join(tempfile.gettempdir(), f"libreoffice_docx_profile_{os.getuid()}")
++os.makedirs(LIBREOFFICE_PROFILE, mode=0o700, exist_ok=True)
++if os.stat(LIBREOFFICE_PROFILE).st_uid != os.getuid():
++    raise SystemExit(f"{LIBREOFFICE_PROFILE} belongs to another user; refusing to use it")
+ MACRO_DIR = f"{LIBREOFFICE_PROFILE}/user/basic/Standard"
+ 
+ ACCEPT_CHANGES_MACRO = """<?xml version="1.0" encoding="UTF-8"?>
+diff --git a/skills/docx/scripts/office/validators/__init__.py b/skills/docx/scripts/office/validators/__init__.py
+index db092ec..5238da8 100644
+--- a/skills/docx/scripts/office/validators/__init__.py
++++ b/skills/docx/scripts/office/validators/__init__.py
+@@ -2,6 +2,12 @@
+ Validation modules for Word document processing.
+ """
+ 
++# My-Skills patch: documents being validated are untrusted, so no lxml parse in this package resolves
++# external entities or fetches anything (guards against XXE on lxml < 5).
++import lxml.etree as _etree
++
++_etree.set_default_parser(_etree.XMLParser(resolve_entities=False, no_network=True))
++
+ from .base import BaseSchemaValidator
+ from .docx import DOCXSchemaValidator
+ from .pptx import PPTXSchemaValidator

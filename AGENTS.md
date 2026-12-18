@@ -30,6 +30,13 @@ Read by every coding agent (Claude Code, Codex, Gemini CLI, Cursor, OpenCode, Co
 | Animation, scroll-linked effects | `motion-dev` |
 | Generated or edited images | `nano-banana` (paid: ask first) |
 | Front-end QA before calling a page done | `site-qa` |
+| Driving a local web app in a browser to test it (Playwright scripts, screenshots, logs) | `webapp-testing` |
+| Designing and building an MCP server (tool design, then build and evaluate) | `mcp-builder` (with `integrations` and the `new-app` mcp-server template) |
+| Word documents: create, edit, tracked changes, comments | `docx` |
+| PDFs: read, extract, merge, split, fill forms, create | `pdf` |
+| Slide decks: create, edit, read .pptx | `pptx` |
+| Spreadsheets: create, edit, formulas, charts, clean data (.xlsx, .csv) | `xlsx` |
+| Writing, editing or testing a skill in this repo | `skill-creator` |
 
 ## How to work
 - **Decide and act.** Don't hand the user lists of options. Pick what fits these rules, do it, then report briefly.

@@ -212,6 +212,17 @@ Keep your own brand, client or business skills out of this repo: put them in a s
 |---|---|---|
 | `security-audit` | Cloudflare's defensive audit workflow: diff review, guidance, and full multi-agent audits (unit review, cross-unit pass, optional OSV dependency check that asks before any network use), with validators for findings and coverage. Needs Node 18+, git and a harness with sub-agents | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) (MIT) |
 
+### Documents, testing, MCP and skills (from Anthropic)
+| Skill | What it does | Source |
+|---|---|---|
+| `docx` | Create and edit Word documents: layouts, tables, tracked changes and comments, with validation scripts | [anthropics/skills](https://github.com/anthropics/skills) (Apache-2.0) |
+| `pdf` | Read and extract text and tables, merge and split, fill forms, create PDFs | [anthropics/skills](https://github.com/anthropics/skills) (Apache-2.0) |
+| `pptx` | Create, edit and read slide decks, with thumbnail previews to check the result | [anthropics/skills](https://github.com/anthropics/skills) (Apache-2.0) |
+| `xlsx` | Spreadsheets with working formulas, formatting and charts; formula recalculation and error checks | [anthropics/skills](https://github.com/anthropics/skills) (Apache-2.0) |
+| `webapp-testing` | Playwright scripts for local web apps: start the servers, drive the page, take screenshots, read console logs. Pairs with `site-qa` | [anthropics/skills](https://github.com/anthropics/skills) (Apache-2.0) |
+| `mcp-builder` | How to design an MCP server that agents use well, then build it (TypeScript or Python) and write evaluations | [anthropics/skills](https://github.com/anthropics/skills) (Apache-2.0) |
+| `skill-creator` | Write or improve a skill, then test that it triggers and works, with eval and description-tuning scripts | [anthropics/skills](https://github.com/anthropics/skills) (Apache-2.0) |
+
 ### Web design (scroll-craft is the standard)
 New pages: `website-build`. Existing pages: `slop-fix`.
 
@@ -233,9 +244,9 @@ New pages: `website-build`. Existing pages: `slop-fix`.
 ## Keeping it current
 - **Edit a skill:** change it here and commit. Every linked agent sees it immediately.
 - **Made a skill somewhere else?** `scripts/capture.sh` pulls real (non-linked) skill folders from `~/.claude/skills` and `~/.agents/skills` into the repo and re-links them. Check the diff before committing: anything private belongs in an extras folder.
-- **Upstream updates** (hallmark, scroll-craft, security-audit): `scripts/update-upstream.sh` shows changes, `--apply` pulls them and re-applies the house overrides in `patches/` (`scripts/apply-house.sh`). Pins live in `upstream.tsv`. Change house rules for an upstream skill in `patches/<skill>-house.md`, never in its SKILL.md.
+- **Upstream updates** (hallmark, scroll-craft, security-audit and the Anthropic skills): `scripts/update-upstream.sh` shows changes, `--apply` pulls them and re-applies the house overrides in `patches/` (`scripts/apply-house.sh`): `<skill>-house.md` text for SKILL.md and `<skill>-house.patch` code fixes (security hardening for the Anthropic skills). Pins live in `upstream.tsv`. Change house rules for an upstream skill in `patches/<skill>-house.md`, never in its SKILL.md.
 - **Before committing:** `node scripts/validate.mjs` checks frontmatter and scans for secrets.
 - **Examples:** `scripts/demo-capture.mjs <site> <out> --video --webp` records screenshots, a scroll video and a full-width README preview (animated WebP, 15 fps; needs `img2webp` from libwebp) the same way every time.
 
 ## Licence
-MIT for this repo's own files (`LICENSE`). Vendored skills keep their own licences: `skills/hallmark/LICENSE`, `skills/scroll-craft/LICENSE`, `skills/security-audit/LICENSE`, `skills/motion-dev/vendor/motion/LICENSE.md` (all MIT). Example photos are credited in each example's `CREDITS.md`.
+MIT for this repo's own files (`LICENSE`). Vendored skills keep their own licences: `skills/hallmark/LICENSE`, `skills/scroll-craft/LICENSE`, `skills/security-audit/LICENSE`, `skills/motion-dev/vendor/motion/LICENSE.md` (all MIT); `docx`, `pdf`, `pptx`, `xlsx`, `webapp-testing`, `mcp-builder` and `skill-creator` are Anthropic's, under Apache-2.0 (`skills/<name>/LICENSE.txt`), with small security fixes kept in `patches/*-house.patch`. Example photos are credited in each example's `CREDITS.md`.

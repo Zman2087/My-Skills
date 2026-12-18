@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Insert (or refresh) each patches/<skill>-house.md into skills/<skill>/SKILL.md, right after the first H1 heading.
+# 1) Insert (or refresh) each patches/<skill>-house.md into skills/<skill>/SKILL.md, right after the first H1 heading.
 # Idempotent: the block sits between markers and is replaced on every run. update-upstream.sh calls this after --apply.
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -17,4 +17,11 @@ s=s[:i]+'\n\n'+B+'\n'+body+'\n'+E+'\n\n'+s[i:].lstrip('\n')
 open(f,'w').write(s)
 PY
   echo "house overrides -> skills/$skill/SKILL.md"
+done
+# Code fixes to vendored skills (e.g. security hardening) live in patches/<skill>-house.patch, made with
+# `git diff` from the repo root. Re-applied after every upstream update; a patch that no longer applies stops the run.
+for p in "$REPO"/patches/*-house.patch; do
+  [ -e "$p" ] || continue
+  if git -C "$REPO" apply --reverse --check "$p" 2>/dev/null; then echo "code patch already in place: $(basename "$p")"
+  else git -C "$REPO" apply "$p" && echo "code patch applied: $(basename "$p")"; fi
 done
