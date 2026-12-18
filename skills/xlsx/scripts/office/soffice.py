@@ -22,6 +22,7 @@ import os
 import re
 import shutil
 import socket
+import stat
 import subprocess
 import tempfile
 import zipfile
@@ -147,8 +148,8 @@ def _ensure_shim() -> Path:
     # My-Skills patch: the shim goes into LD_PRELOAD, so only trust one in a folder that is ours alone.
     shim_dir = _SHIM_SO.parent
     shim_dir.mkdir(mode=0o700, exist_ok=True)
-    st = shim_dir.stat()
-    if st.st_uid != os.getuid() or st.st_mode & 0o077:
+    st = os.lstat(shim_dir)  # lstat: a symlink planted in place of the folder is refused, not followed
+    if stat.S_ISLNK(st.st_mode) or not stat.S_ISDIR(st.st_mode) or st.st_uid != os.getuid() or st.st_mode & 0o077:
         raise RuntimeError(f"{shim_dir} must be owned by you with mode 0700")
     if _SHIM_SO.exists():
         return _SHIM_SO
