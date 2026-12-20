@@ -1,5 +1,5 @@
 diff --git a/skills/xlsx/scripts/office/soffice.py b/skills/xlsx/scripts/office/soffice.py
-index 59b18d9..fa559fe 100644
+index 59b18d9..935022f 100644
 --- a/skills/xlsx/scripts/office/soffice.py
 +++ b/skills/xlsx/scripts/office/soffice.py
 @@ -22,6 +22,7 @@ import os
@@ -19,7 +19,18 @@ index 59b18d9..fa559fe 100644
  
  _DRAWN_FORMATS = frozenset(
      {"pdf", "png", "jpg", "jpeg", "gif", "bmp", "tif", "tiff", "webp", "svg", "eps", "emf", "wmf"}
-@@ -144,10 +145,16 @@ def _needs_shim() -> bool:
+@@ -86,7 +87,9 @@ def _cut_outside_links(rels: bytes) -> bytes | None:
+     for entry in root.iter():
+         if entry.get("TargetMode", "Internal") == "Internal":
+             continue
+-        if _WEB_OR_MAIL.match(entry.get("Target", "")):
++        # My-Skills patch: keep web and mail targets only on clickable hyperlinks; images, media and
++        # embedded objects pointing outside are blanked too, so drawing the file fetches nothing.
++        if _WEB_OR_MAIL.match(entry.get("Target", "")) and entry.get("Type", "").endswith("/hyperlink"):
+             continue
+         entry.set("TargetMode", "External")
+         entry.set("Target", "about:blank")
+@@ -144,10 +147,16 @@ def _needs_shim() -> bool:
  
  
  def _ensure_shim() -> Path:
@@ -54,3 +65,95 @@ index db092ec..5238da8 100644
  from .base import BaseSchemaValidator
  from .docx import DOCXSchemaValidator
  from .pptx import PPTXSchemaValidator
+diff --git a/skills/xlsx/scripts/recalc.py b/skills/xlsx/scripts/recalc.py
+index 9f1d1b9..562e7d0 100755
+--- a/skills/xlsx/scripts/recalc.py
++++ b/skills/xlsx/scripts/recalc.py
+@@ -129,7 +129,47 @@ def _has_formulas(path):
+         return True
+ 
+ 
+-def recalc(filename, timeout=30, force=False):
++# My-Skills patch: a workbook that reaches outside (linked workbooks, data connections, WEBSERVICE or DDE
++# formulas, external images) would make LibreOffice fetch from the network or disk while it recalculates.
++_OUTSIDE_FORMULA = re.compile(r"\b(?:_xlfn\.)?(?:WEBSERVICE|DDE|INDIRECT)\s*\(", re.I)
++_FORMULA_TAGS = frozenset({"f", "formula", "formula1", "formula2", "definedName"})
++_MAX_PART_BYTES = 32 * 1024 * 1024
++
++
++def _reaches_outside(path):
++    """Why recalculating this workbook could fetch from outside, or None. Parses every part as XML
++    (character references, UTF-16 and odd attribute values decode first); anything it can't check is refused."""
++    try:
++        from defusedxml import ElementTree
++    except ImportError:
++        return "defusedxml is not installed, so it could not be checked for external links"
++    try:
++        with zipfile.ZipFile(path) as archive:
++            for info in archive.infolist():
++                low = info.filename.lower()
++                if low.startswith(("xl/externallinks/", "xl/querytables/")) or low == "xl/connections.xml":
++                    return f"it links to other workbooks or data sources ({info.filename})"
++                if not low.endswith((".xml", ".rels")):
++                    continue
++                if info.file_size > _MAX_PART_BYTES:
++                    return f"{info.filename} is too large to check"
++                root = ElementTree.fromstring(archive.read(info))
++                for element in root.iter():
++                    name = str(element.tag).rsplit("}", 1)[-1]
++                    if name == "Relationship":
++                        if (element.get("TargetMode") or "").strip().lower() == "external" and not (
++                            element.get("Type") or ""
++                        ).endswith("/hyperlink"):
++                            return f"it has an external link in {info.filename}"
++                    elif name in _FORMULA_TAGS:
++                        if _OUTSIDE_FORMULA.search(element.text or ""):
++                            return f"a formula in {info.filename} calls WEBSERVICE, DDE or INDIRECT"
++    except Exception:
++        return "it could not be checked for external links"
++    return None
++
++
++def recalc(filename, timeout=30, force=False, allow_outside=False):
+     if not Path(filename).exists():
+         return {"error": f"File {filename} does not exist"}
+ 
+@@ -147,6 +187,14 @@ def recalc(filename, timeout=30, force=False):
+             return {"error": f"{broken}; {filename} is unchanged"}
+         return {"status": "success", "total_errors": 0, "error_summary": {}, "total_formulas": 0}
+ 
++    if not allow_outside:
++        reason = _reaches_outside(abs_path)
++        if reason:
++            return {
++                "error": f"Not recalculating {filename}: {reason}. LibreOffice would fetch it. "
++                "If you trust the file, re-run with --allow-outside-links (in a sandbox with no network for outside files)."
++            }
++
+     if not (os.access(abs_path, os.W_OK) and os.access(os.path.dirname(abs_path), os.W_OK)):
+         return {
+             "error": f"{filename} or its folder is not writable; recalc.py needs to write to both"
+@@ -865,11 +913,12 @@ def _write_values(path, copy_path):
+ 
+ def main():
+     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+-    args = [a for a in sys.argv[1:] if a != "--force"]
++    args = [a for a in sys.argv[1:] if a not in ("--force", "--allow-outside-links")]
+     force = "--force" in sys.argv[1:]
++    allow_outside = "--allow-outside-links" in sys.argv[1:]  # My-Skills patch
+ 
+     if not args:
+-        print("Usage: python recalc.py <excel_file> [timeout_seconds] [--force]")
++        print("Usage: python recalc.py <excel_file> [timeout_seconds] [--force] [--allow-outside-links]")
+         print("\nRecalculates all formulas in an Excel file using LibreOffice")
+         print("LibreOffice works on a copy; only the values it computes are written into the file.")
+         print("\nReturns JSON with error details:")
+@@ -894,7 +943,7 @@ def main():
+         print(json.dumps(result, indent=2))
+         sys.exit(1)
+ 
+-    result = recalc(filename, timeout, force=force)
++    result = recalc(filename, timeout, force=force, allow_outside=allow_outside)
+     print(json.dumps(result, indent=2))
+     sys.exit(1 if "error" in result else 0)
+ 

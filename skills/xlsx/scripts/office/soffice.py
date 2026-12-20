@@ -87,7 +87,9 @@ def _cut_outside_links(rels: bytes) -> bytes | None:
     for entry in root.iter():
         if entry.get("TargetMode", "Internal") == "Internal":
             continue
-        if _WEB_OR_MAIL.match(entry.get("Target", "")):
+        # My-Skills patch: keep web and mail targets only on clickable hyperlinks; images, media and
+        # embedded objects pointing outside are blanked too, so drawing the file fetches nothing.
+        if _WEB_OR_MAIL.match(entry.get("Target", "")) and entry.get("Type", "").endswith("/hyperlink"):
             continue
         entry.set("TargetMode", "External")
         entry.set("Target", "about:blank")
