@@ -1,5 +1,5 @@
 diff --git a/skills/xlsx/scripts/office/soffice.py b/skills/xlsx/scripts/office/soffice.py
-index 59b18d9..935022f 100644
+index 59b18d9..e8bb158 100644
 --- a/skills/xlsx/scripts/office/soffice.py
 +++ b/skills/xlsx/scripts/office/soffice.py
 @@ -22,6 +22,7 @@ import os
@@ -19,18 +19,85 @@ index 59b18d9..935022f 100644
  
  _DRAWN_FORMATS = frozenset(
      {"pdf", "png", "jpg", "jpeg", "gif", "bmp", "tif", "tiff", "webp", "svg", "eps", "emf", "wmf"}
-@@ -86,7 +87,9 @@ def _cut_outside_links(rels: bytes) -> bytes | None:
+@@ -75,7 +76,52 @@ def _draws_the_document(args: list) -> bool:
+     return False
+ 
+ 
+-def _cut_outside_links(rels: bytes) -> bytes | None:
++_R_NAMESPACES = (
++    "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}",
++    "{http://purl.oclc.org/ooxml/officeDocument/relationships}",
++)
++_HYPERLINK_ELEMENTS = frozenset({"hyperlink", "hlinkClick", "hlinkHover", "hlinkMouseOver"})
++
++
++def _source_of(rels_name: str) -> str | None:
++    """word/_rels/document.xml.rels -> word/document.xml; the package-level _rels/.rels has no source part."""
++    folder, _, name = rels_name.rpartition("/")
++    if not folder.endswith("_rels") or not name.endswith(".rels") or name == ".rels":
++        return None
++    parent = folder[: -len("_rels")]
++    return parent + name[: -len(".rels")]
++
++
++def _ids_used_only_by_hyperlinks(package, rels_name: str) -> frozenset:
++    """My-Skills patch: relationship Ids that the source part uses only from hyperlink elements.
++    The relationship's Type attribute is not trusted: an image can claim to be a hyperlink."""
++    from defusedxml import ElementTree
++
++    source = _source_of(rels_name)
++    if source is None:
++        return frozenset()
++    names = [info.filename.casefold() for info in package.infolist()]
++    if len(names) != len(set(names)):
++        return frozenset()  # duplicate members: which copy LibreOffice reads is unclear, so trust none
++    try:
++        info = package.getinfo(source)
++        if info.file_size > _MAX_RELS_BYTES:
++            return frozenset()
++        root = ElementTree.fromstring(package.read(info))
++    except Exception:
++        return frozenset()
++    hyperlink, other = set(), set()
++    for element in root.iter():
++        local = str(element.tag).rsplit("}", 1)[-1]
++        for attribute, value in element.attrib.items():
++            if local in _HYPERLINK_ELEMENTS and attribute.startswith(_R_NAMESPACES):
++                hyperlink.add(value)
++            else:
++                other.add(value)  # any attribute anywhere else (r:, strict r:, VML o:relid ...) may resolve an Id
++    return frozenset(hyperlink - other)
++
++
++def _cut_outside_links(rels: bytes, keep: frozenset = frozenset()) -> bytes | None:
+     from defusedxml import ElementTree
+ 
+     try:
+@@ -86,7 +132,13 @@ def _cut_outside_links(rels: bytes) -> bytes | None:
      for entry in root.iter():
          if entry.get("TargetMode", "Internal") == "Internal":
              continue
 -        if _WEB_OR_MAIL.match(entry.get("Target", "")):
-+        # My-Skills patch: keep web and mail targets only on clickable hyperlinks; images, media and
-+        # embedded objects pointing outside are blanked too, so drawing the file fetches nothing.
-+        if _WEB_OR_MAIL.match(entry.get("Target", "")) and entry.get("Type", "").endswith("/hyperlink"):
++        # My-Skills patch: keep a web or mail target only when it is typed as a hyperlink AND the document
++        # uses that Id from hyperlink elements alone; everything else pointing outside is blanked.
++        if (
++            _WEB_OR_MAIL.match(entry.get("Target", ""))
++            and entry.get("Type", "").endswith("/hyperlink")
++            and entry.get("Id") in keep
++        ):
              continue
          entry.set("TargetMode", "External")
          entry.set("Target", "about:blank")
-@@ -144,10 +147,16 @@ def _needs_shim() -> bool:
+@@ -114,7 +166,7 @@ def _without_outside_links(arg: str, folder: Path) -> str:
+                     data = package.read(member) if member.file_size <= _MAX_RELS_BYTES else None
+                 except Exception:  
+                     data = None
+-                rels = _NO_RELS if data is None else _cut_outside_links(data)
++                rels = _NO_RELS if data is None else _cut_outside_links(data, _ids_used_only_by_hyperlinks(package, member.filename))
+                 if rels is not None:
+                     cut[member.filename] = rels
+         if not cut:
+@@ -144,10 +196,16 @@ def _needs_shim() -> bool:
  
  
  def _ensure_shim() -> Path:
@@ -66,10 +133,10 @@ index db092ec..5238da8 100644
  from .docx import DOCXSchemaValidator
  from .pptx import PPTXSchemaValidator
 diff --git a/skills/xlsx/scripts/recalc.py b/skills/xlsx/scripts/recalc.py
-index 9f1d1b9..562e7d0 100755
+index 9f1d1b9..e9fbf20 100755
 --- a/skills/xlsx/scripts/recalc.py
 +++ b/skills/xlsx/scripts/recalc.py
-@@ -129,7 +129,47 @@ def _has_formulas(path):
+@@ -129,7 +129,70 @@ def _has_formulas(path):
          return True
  
  
@@ -81,31 +148,54 @@ index 9f1d1b9..562e7d0 100755
 +_MAX_PART_BYTES = 32 * 1024 * 1024
 +
 +
++_OUTSIDE_TYPES = ("/externalLink", "/externalLinkPath", "/connections", "/queryTable")
++
++
++def _looks_like_xml(data: bytes) -> bool:
++    # whitespace, NULs and byte-order marks stripped first, so padded, UTF-16 and UTF-32 XML (with or without a BOM) count
++    return data.lstrip(b" \t\r\n\x00\xef\xbb\xbf\xfe\xff").startswith(b"<")
++
++
 +def _reaches_outside(path):
-+    """Why recalculating this workbook could fetch from outside, or None. Parses every part as XML
-+    (character references, UTF-16 and odd attribute values decode first); anything it can't check is refused."""
++    """Why recalculating this workbook could fetch from outside, or None. Every member that looks like XML is
++    parsed (whatever its name), so character references, UTF-16 and odd attributes decode first; external
++    relationships are allowed only when the sheet uses them from <hyperlink> alone. Anything it can't check is refused."""
 +    try:
 +        from defusedxml import ElementTree
++        from office.soffice import _ids_used_only_by_hyperlinks
 +    except ImportError:
 +        return "defusedxml is not installed, so it could not be checked for external links"
 +    try:
 +        with zipfile.ZipFile(path) as archive:
++            names = [info.filename.casefold() for info in archive.infolist()]
++            if len(names) != len(set(names)):
++                return "it has duplicate parts, so what LibreOffice reads can't be checked"
 +            for info in archive.infolist():
 +                low = info.filename.lower()
 +                if low.startswith(("xl/externallinks/", "xl/querytables/")) or low == "xl/connections.xml":
 +                    return f"it links to other workbooks or data sources ({info.filename})"
-+                if not low.endswith((".xml", ".rels")):
++                if info.is_dir():
 +                    continue
 +                if info.file_size > _MAX_PART_BYTES:
 +                    return f"{info.filename} is too large to check"
-+                root = ElementTree.fromstring(archive.read(info))
++                data = archive.read(info)
++                if not _looks_like_xml(data):
++                    if low.endswith((".xml", ".rels")):
++                        return f"{info.filename} is not XML"
++                    continue
++                root = ElementTree.fromstring(data)
++                keep = None
 +                for element in root.iter():
 +                    name = str(element.tag).rsplit("}", 1)[-1]
 +                    if name == "Relationship":
-+                        if (element.get("TargetMode") or "").strip().lower() == "external" and not (
-+                            element.get("Type") or ""
-+                        ).endswith("/hyperlink"):
-+                            return f"it has an external link in {info.filename}"
++                        kind = element.get("Type") or ""
++                        if kind.endswith(_OUTSIDE_TYPES):
++                            return f"it links to other workbooks or data sources ({info.filename})"
++                        if (element.get("TargetMode") or "").strip().lower() == "external":
++                            if keep is None:
++                                keep = _ids_used_only_by_hyperlinks(archive, info.filename)
++                            if not kind.endswith("/hyperlink") or element.get("Id") not in keep:
++                                return f"it has an external link in {info.filename}"
 +                    elif name in _FORMULA_TAGS:
 +                        if _OUTSIDE_FORMULA.search(element.text or ""):
 +                            return f"a formula in {info.filename} calls WEBSERVICE, DDE or INDIRECT"
@@ -118,7 +208,7 @@ index 9f1d1b9..562e7d0 100755
      if not Path(filename).exists():
          return {"error": f"File {filename} does not exist"}
  
-@@ -147,6 +187,14 @@ def recalc(filename, timeout=30, force=False):
+@@ -147,6 +210,14 @@ def recalc(filename, timeout=30, force=False):
              return {"error": f"{broken}; {filename} is unchanged"}
          return {"status": "success", "total_errors": 0, "error_summary": {}, "total_formulas": 0}
  
@@ -133,7 +223,7 @@ index 9f1d1b9..562e7d0 100755
      if not (os.access(abs_path, os.W_OK) and os.access(os.path.dirname(abs_path), os.W_OK)):
          return {
              "error": f"{filename} or its folder is not writable; recalc.py needs to write to both"
-@@ -865,11 +913,12 @@ def _write_values(path, copy_path):
+@@ -865,11 +936,12 @@ def _write_values(path, copy_path):
  
  def main():
      signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
@@ -148,7 +238,7 @@ index 9f1d1b9..562e7d0 100755
          print("\nRecalculates all formulas in an Excel file using LibreOffice")
          print("LibreOffice works on a copy; only the values it computes are written into the file.")
          print("\nReturns JSON with error details:")
-@@ -894,7 +943,7 @@ def main():
+@@ -894,7 +966,7 @@ def main():
          print(json.dumps(result, indent=2))
          sys.exit(1)
  

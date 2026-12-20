@@ -136,31 +136,54 @@ _FORMULA_TAGS = frozenset({"f", "formula", "formula1", "formula2", "definedName"
 _MAX_PART_BYTES = 32 * 1024 * 1024
 
 
+_OUTSIDE_TYPES = ("/externalLink", "/externalLinkPath", "/connections", "/queryTable")
+
+
+def _looks_like_xml(data: bytes) -> bool:
+    # whitespace, NULs and byte-order marks stripped first, so padded, UTF-16 and UTF-32 XML (with or without a BOM) count
+    return data.lstrip(b" \t\r\n\x00\xef\xbb\xbf\xfe\xff").startswith(b"<")
+
+
 def _reaches_outside(path):
-    """Why recalculating this workbook could fetch from outside, or None. Parses every part as XML
-    (character references, UTF-16 and odd attribute values decode first); anything it can't check is refused."""
+    """Why recalculating this workbook could fetch from outside, or None. Every member that looks like XML is
+    parsed (whatever its name), so character references, UTF-16 and odd attributes decode first; external
+    relationships are allowed only when the sheet uses them from <hyperlink> alone. Anything it can't check is refused."""
     try:
         from defusedxml import ElementTree
+        from office.soffice import _ids_used_only_by_hyperlinks
     except ImportError:
         return "defusedxml is not installed, so it could not be checked for external links"
     try:
         with zipfile.ZipFile(path) as archive:
+            names = [info.filename.casefold() for info in archive.infolist()]
+            if len(names) != len(set(names)):
+                return "it has duplicate parts, so what LibreOffice reads can't be checked"
             for info in archive.infolist():
                 low = info.filename.lower()
                 if low.startswith(("xl/externallinks/", "xl/querytables/")) or low == "xl/connections.xml":
                     return f"it links to other workbooks or data sources ({info.filename})"
-                if not low.endswith((".xml", ".rels")):
+                if info.is_dir():
                     continue
                 if info.file_size > _MAX_PART_BYTES:
                     return f"{info.filename} is too large to check"
-                root = ElementTree.fromstring(archive.read(info))
+                data = archive.read(info)
+                if not _looks_like_xml(data):
+                    if low.endswith((".xml", ".rels")):
+                        return f"{info.filename} is not XML"
+                    continue
+                root = ElementTree.fromstring(data)
+                keep = None
                 for element in root.iter():
                     name = str(element.tag).rsplit("}", 1)[-1]
                     if name == "Relationship":
-                        if (element.get("TargetMode") or "").strip().lower() == "external" and not (
-                            element.get("Type") or ""
-                        ).endswith("/hyperlink"):
-                            return f"it has an external link in {info.filename}"
+                        kind = element.get("Type") or ""
+                        if kind.endswith(_OUTSIDE_TYPES):
+                            return f"it links to other workbooks or data sources ({info.filename})"
+                        if (element.get("TargetMode") or "").strip().lower() == "external":
+                            if keep is None:
+                                keep = _ids_used_only_by_hyperlinks(archive, info.filename)
+                            if not kind.endswith("/hyperlink") or element.get("Id") not in keep:
+                                return f"it has an external link in {info.filename}"
                     elif name in _FORMULA_TAGS:
                         if _OUTSIDE_FORMULA.search(element.text or ""):
                             return f"a formula in {info.filename} calls WEBSERVICE, DDE or INDIRECT"
