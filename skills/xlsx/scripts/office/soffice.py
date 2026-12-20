@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import contextlib
 import os
+import posixpath
 import re
 import shutil
 import socket
@@ -92,6 +93,26 @@ def _source_of(rels_name: str) -> str | None:
     return parent + name[: -len(".rels")]
 
 
+def _canonical_parts(package) -> dict | None:
+    """My-Skills patch: member name (normalised, case-folded, as OPC compares them) -> ZipInfo, or None when a
+    name is non-canonical (backslash, leading slash, ./ or ../, //, control characters) or two members
+    collide; then which copy LibreOffice reads is unclear and nothing is trusted."""
+    parts = {}
+    for info in package.infolist():
+        name = info.filename
+        if (
+            not name or "\\" in name or name.startswith("/") or "//" in name
+            or any(seg in (".", "..") for seg in name.rstrip("/").split("/"))
+            or any(ord(ch) < 32 or ord(ch) == 127 for ch in name)
+        ):
+            return None
+        key = posixpath.normpath(name).casefold()
+        if key in parts:
+            return None
+        parts[key] = info
+    return parts
+
+
 def _ids_used_only_by_hyperlinks(package, rels_name: str) -> frozenset:
     """My-Skills patch: relationship Ids that the source part uses only from hyperlink elements.
     The relationship's Type attribute is not trusted: an image can claim to be a hyperlink."""
@@ -100,11 +121,11 @@ def _ids_used_only_by_hyperlinks(package, rels_name: str) -> frozenset:
     source = _source_of(rels_name)
     if source is None:
         return frozenset()
-    names = [info.filename.casefold() for info in package.infolist()]
-    if len(names) != len(set(names)):
-        return frozenset()  # duplicate members: which copy LibreOffice reads is unclear, so trust none
+    parts = _canonical_parts(package)
+    if parts is None or posixpath.normpath(source).casefold() not in parts:
+        return frozenset()
     try:
-        info = package.getinfo(source)
+        info = parts[posixpath.normpath(source).casefold()]
         if info.file_size > _MAX_RELS_BYTES:
             return frozenset()
         root = ElementTree.fromstring(package.read(info))
@@ -115,9 +136,9 @@ def _ids_used_only_by_hyperlinks(package, rels_name: str) -> frozenset:
         local = str(element.tag).rsplit("}", 1)[-1]
         for attribute, value in element.attrib.items():
             if local in _HYPERLINK_ELEMENTS and attribute.startswith(_R_NAMESPACES):
-                hyperlink.add(value)
+                hyperlink.add(value.strip())
             else:
-                other.add(value)  # any attribute anywhere else (r:, strict r:, VML o:relid ...) may resolve an Id
+                other.add(value.strip())  # any attribute anywhere else (r:, strict r:, VML o:relid ...) may resolve an Id
     return frozenset(hyperlink - other)
 
 
@@ -137,7 +158,7 @@ def _cut_outside_links(rels: bytes, keep: frozenset = frozenset()) -> bytes | No
         if (
             _WEB_OR_MAIL.match(entry.get("Target", ""))
             and entry.get("Type", "").endswith("/hyperlink")
-            and entry.get("Id") in keep
+            and (entry.get("Id") or "").strip() in keep
         ):
             continue
         entry.set("TargetMode", "External")

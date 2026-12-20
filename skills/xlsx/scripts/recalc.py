@@ -139,6 +139,12 @@ _MAX_PART_BYTES = 32 * 1024 * 1024
 _OUTSIDE_TYPES = ("/externalLink", "/externalLinkPath", "/connections", "/queryTable")
 
 
+_BINARY_TYPES = (
+    "/image", "/printerSettings", "/vbaProject", "/oleObject", "/package", "/thumbnail",
+    "/audio", "/video", "/media", "/font", "/vbaProjectSignature",
+)
+
+
 def _looks_like_xml(data: bytes) -> bool:
     # whitespace, NULs and byte-order marks stripped first, so padded, UTF-16 and UTF-32 XML (with or without a BOM) count
     return data.lstrip(b" \t\r\n\x00\xef\xbb\xbf\xfe\xff").startswith(b"<")
@@ -150,15 +156,16 @@ def _reaches_outside(path):
     relationships are allowed only when the sheet uses them from <hyperlink> alone. Anything it can't check is refused."""
     try:
         from defusedxml import ElementTree
-        from office.soffice import _ids_used_only_by_hyperlinks
+        from office.soffice import _canonical_parts, _ids_used_only_by_hyperlinks
     except ImportError:
         return "defusedxml is not installed, so it could not be checked for external links"
     try:
         with zipfile.ZipFile(path) as archive:
-            names = [info.filename.casefold() for info in archive.infolist()]
-            if len(names) != len(set(names)):
-                return "it has duplicate parts, so what LibreOffice reads can't be checked"
-            for info in archive.infolist():
+            parts = _canonical_parts(archive)
+            if parts is None:
+                return "it has duplicate or oddly named parts, so what LibreOffice reads can't be checked"
+            parsed, targets = set(), {}
+            for key, info in parts.items():
                 low = info.filename.lower()
                 if low.startswith(("xl/externallinks/", "xl/querytables/")) or low == "xl/connections.xml":
                     return f"it links to other workbooks or data sources ({info.filename})"
@@ -172,6 +179,7 @@ def _reaches_outside(path):
                         return f"{info.filename} is not XML"
                     continue
                 root = ElementTree.fromstring(data)
+                parsed.add(key)
                 keep = None
                 for element in root.iter():
                     name = str(element.tag).rsplit("}", 1)[-1]
@@ -179,6 +187,13 @@ def _reaches_outside(path):
                         kind = element.get("Type") or ""
                         if kind.endswith(_OUTSIDE_TYPES):
                             return f"it links to other workbooks or data sources ({info.filename})"
+                        mode = (element.get("TargetMode") or "").strip().lower()
+                        if mode != "external" and key.endswith(".rels"):
+                            # where an internal relationship points, resolved the way OPC does
+                            base = posixpath.dirname(posixpath.dirname(key))
+                            target = (element.get("Target") or "").strip()
+                            path = target.lstrip("/") if target.startswith("/") else posixpath.join(base, target)
+                            targets[posixpath.normpath(path).casefold()] = kind
                         if (element.get("TargetMode") or "").strip().lower() == "external":
                             if keep is None:
                                 keep = _ids_used_only_by_hyperlinks(archive, info.filename)
@@ -187,6 +202,10 @@ def _reaches_outside(path):
                     elif name in _FORMULA_TAGS:
                         if _OUTSIDE_FORMULA.search(element.text or ""):
                             return f"a formula in {info.filename} calls WEBSERVICE, DDE or INDIRECT"
+            # Fail closed: every part a relationship points to must have parsed as XML, unless its type is binary.
+            for part, kind in targets.items():
+                if part not in parsed and not kind.endswith(_BINARY_TYPES):
+                    return f"{part} is linked as {kind.rsplit('/', 1)[-1]} but is not XML that could be checked"
     except Exception:
         return "it could not be checked for external links"
     return None

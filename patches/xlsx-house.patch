@@ -1,8 +1,12 @@
 diff --git a/skills/xlsx/scripts/office/soffice.py b/skills/xlsx/scripts/office/soffice.py
-index 59b18d9..e8bb158 100644
+index 59b18d9..0d959e8 100644
 --- a/skills/xlsx/scripts/office/soffice.py
 +++ b/skills/xlsx/scripts/office/soffice.py
-@@ -22,6 +22,7 @@ import os
+@@ -19,9 +19,11 @@ from __future__ import annotations
+ 
+ import contextlib
+ import os
++import posixpath
  import re
  import shutil
  import socket
@@ -10,7 +14,7 @@ index 59b18d9..e8bb158 100644
  import subprocess
  import tempfile
  import zipfile
-@@ -57,7 +58,7 @@ def run_soffice(args: Iterable[str], **kwargs) -> subprocess.CompletedProcess:
+@@ -57,7 +59,7 @@ def run_soffice(args: Iterable[str], **kwargs) -> subprocess.CompletedProcess:
  
  
  
@@ -19,7 +23,7 @@ index 59b18d9..e8bb158 100644
  
  _DRAWN_FORMATS = frozenset(
      {"pdf", "png", "jpg", "jpeg", "gif", "bmp", "tif", "tiff", "webp", "svg", "eps", "emf", "wmf"}
-@@ -75,7 +76,52 @@ def _draws_the_document(args: list) -> bool:
+@@ -75,7 +77,72 @@ def _draws_the_document(args: list) -> bool:
      return False
  
  
@@ -40,6 +44,26 @@ index 59b18d9..e8bb158 100644
 +    return parent + name[: -len(".rels")]
 +
 +
++def _canonical_parts(package) -> dict | None:
++    """My-Skills patch: member name (normalised, case-folded, as OPC compares them) -> ZipInfo, or None when a
++    name is non-canonical (backslash, leading slash, ./ or ../, //, control characters) or two members
++    collide; then which copy LibreOffice reads is unclear and nothing is trusted."""
++    parts = {}
++    for info in package.infolist():
++        name = info.filename
++        if (
++            not name or "\\" in name or name.startswith("/") or "//" in name
++            or any(seg in (".", "..") for seg in name.rstrip("/").split("/"))
++            or any(ord(ch) < 32 or ord(ch) == 127 for ch in name)
++        ):
++            return None
++        key = posixpath.normpath(name).casefold()
++        if key in parts:
++            return None
++        parts[key] = info
++    return parts
++
++
 +def _ids_used_only_by_hyperlinks(package, rels_name: str) -> frozenset:
 +    """My-Skills patch: relationship Ids that the source part uses only from hyperlink elements.
 +    The relationship's Type attribute is not trusted: an image can claim to be a hyperlink."""
@@ -48,11 +72,11 @@ index 59b18d9..e8bb158 100644
 +    source = _source_of(rels_name)
 +    if source is None:
 +        return frozenset()
-+    names = [info.filename.casefold() for info in package.infolist()]
-+    if len(names) != len(set(names)):
-+        return frozenset()  # duplicate members: which copy LibreOffice reads is unclear, so trust none
++    parts = _canonical_parts(package)
++    if parts is None or posixpath.normpath(source).casefold() not in parts:
++        return frozenset()
 +    try:
-+        info = package.getinfo(source)
++        info = parts[posixpath.normpath(source).casefold()]
 +        if info.file_size > _MAX_RELS_BYTES:
 +            return frozenset()
 +        root = ElementTree.fromstring(package.read(info))
@@ -63,9 +87,9 @@ index 59b18d9..e8bb158 100644
 +        local = str(element.tag).rsplit("}", 1)[-1]
 +        for attribute, value in element.attrib.items():
 +            if local in _HYPERLINK_ELEMENTS and attribute.startswith(_R_NAMESPACES):
-+                hyperlink.add(value)
++                hyperlink.add(value.strip())
 +            else:
-+                other.add(value)  # any attribute anywhere else (r:, strict r:, VML o:relid ...) may resolve an Id
++                other.add(value.strip())  # any attribute anywhere else (r:, strict r:, VML o:relid ...) may resolve an Id
 +    return frozenset(hyperlink - other)
 +
 +
@@ -73,7 +97,7 @@ index 59b18d9..e8bb158 100644
      from defusedxml import ElementTree
  
      try:
-@@ -86,7 +132,13 @@ def _cut_outside_links(rels: bytes) -> bytes | None:
+@@ -86,7 +153,13 @@ def _cut_outside_links(rels: bytes) -> bytes | None:
      for entry in root.iter():
          if entry.get("TargetMode", "Internal") == "Internal":
              continue
@@ -83,12 +107,12 @@ index 59b18d9..e8bb158 100644
 +        if (
 +            _WEB_OR_MAIL.match(entry.get("Target", ""))
 +            and entry.get("Type", "").endswith("/hyperlink")
-+            and entry.get("Id") in keep
++            and (entry.get("Id") or "").strip() in keep
 +        ):
              continue
          entry.set("TargetMode", "External")
          entry.set("Target", "about:blank")
-@@ -114,7 +166,7 @@ def _without_outside_links(arg: str, folder: Path) -> str:
+@@ -114,7 +187,7 @@ def _without_outside_links(arg: str, folder: Path) -> str:
                      data = package.read(member) if member.file_size <= _MAX_RELS_BYTES else None
                  except Exception:  
                      data = None
@@ -97,7 +121,7 @@ index 59b18d9..e8bb158 100644
                  if rels is not None:
                      cut[member.filename] = rels
          if not cut:
-@@ -144,10 +196,16 @@ def _needs_shim() -> bool:
+@@ -144,10 +217,16 @@ def _needs_shim() -> bool:
  
  
  def _ensure_shim() -> Path:
@@ -133,10 +157,10 @@ index db092ec..5238da8 100644
  from .docx import DOCXSchemaValidator
  from .pptx import PPTXSchemaValidator
 diff --git a/skills/xlsx/scripts/recalc.py b/skills/xlsx/scripts/recalc.py
-index 9f1d1b9..e9fbf20 100755
+index 9f1d1b9..9558deb 100755
 --- a/skills/xlsx/scripts/recalc.py
 +++ b/skills/xlsx/scripts/recalc.py
-@@ -129,7 +129,70 @@ def _has_formulas(path):
+@@ -129,7 +129,89 @@ def _has_formulas(path):
          return True
  
  
@@ -151,6 +175,12 @@ index 9f1d1b9..e9fbf20 100755
 +_OUTSIDE_TYPES = ("/externalLink", "/externalLinkPath", "/connections", "/queryTable")
 +
 +
++_BINARY_TYPES = (
++    "/image", "/printerSettings", "/vbaProject", "/oleObject", "/package", "/thumbnail",
++    "/audio", "/video", "/media", "/font", "/vbaProjectSignature",
++)
++
++
 +def _looks_like_xml(data: bytes) -> bool:
 +    # whitespace, NULs and byte-order marks stripped first, so padded, UTF-16 and UTF-32 XML (with or without a BOM) count
 +    return data.lstrip(b" \t\r\n\x00\xef\xbb\xbf\xfe\xff").startswith(b"<")
@@ -162,15 +192,16 @@ index 9f1d1b9..e9fbf20 100755
 +    relationships are allowed only when the sheet uses them from <hyperlink> alone. Anything it can't check is refused."""
 +    try:
 +        from defusedxml import ElementTree
-+        from office.soffice import _ids_used_only_by_hyperlinks
++        from office.soffice import _canonical_parts, _ids_used_only_by_hyperlinks
 +    except ImportError:
 +        return "defusedxml is not installed, so it could not be checked for external links"
 +    try:
 +        with zipfile.ZipFile(path) as archive:
-+            names = [info.filename.casefold() for info in archive.infolist()]
-+            if len(names) != len(set(names)):
-+                return "it has duplicate parts, so what LibreOffice reads can't be checked"
-+            for info in archive.infolist():
++            parts = _canonical_parts(archive)
++            if parts is None:
++                return "it has duplicate or oddly named parts, so what LibreOffice reads can't be checked"
++            parsed, targets = set(), {}
++            for key, info in parts.items():
 +                low = info.filename.lower()
 +                if low.startswith(("xl/externallinks/", "xl/querytables/")) or low == "xl/connections.xml":
 +                    return f"it links to other workbooks or data sources ({info.filename})"
@@ -184,6 +215,7 @@ index 9f1d1b9..e9fbf20 100755
 +                        return f"{info.filename} is not XML"
 +                    continue
 +                root = ElementTree.fromstring(data)
++                parsed.add(key)
 +                keep = None
 +                for element in root.iter():
 +                    name = str(element.tag).rsplit("}", 1)[-1]
@@ -191,6 +223,13 @@ index 9f1d1b9..e9fbf20 100755
 +                        kind = element.get("Type") or ""
 +                        if kind.endswith(_OUTSIDE_TYPES):
 +                            return f"it links to other workbooks or data sources ({info.filename})"
++                        mode = (element.get("TargetMode") or "").strip().lower()
++                        if mode != "external" and key.endswith(".rels"):
++                            # where an internal relationship points, resolved the way OPC does
++                            base = posixpath.dirname(posixpath.dirname(key))
++                            target = (element.get("Target") or "").strip()
++                            path = target.lstrip("/") if target.startswith("/") else posixpath.join(base, target)
++                            targets[posixpath.normpath(path).casefold()] = kind
 +                        if (element.get("TargetMode") or "").strip().lower() == "external":
 +                            if keep is None:
 +                                keep = _ids_used_only_by_hyperlinks(archive, info.filename)
@@ -199,6 +238,10 @@ index 9f1d1b9..e9fbf20 100755
 +                    elif name in _FORMULA_TAGS:
 +                        if _OUTSIDE_FORMULA.search(element.text or ""):
 +                            return f"a formula in {info.filename} calls WEBSERVICE, DDE or INDIRECT"
++            # Fail closed: every part a relationship points to must have parsed as XML, unless its type is binary.
++            for part, kind in targets.items():
++                if part not in parsed and not kind.endswith(_BINARY_TYPES):
++                    return f"{part} is linked as {kind.rsplit('/', 1)[-1]} but is not XML that could be checked"
 +    except Exception:
 +        return "it could not be checked for external links"
 +    return None
@@ -208,7 +251,7 @@ index 9f1d1b9..e9fbf20 100755
      if not Path(filename).exists():
          return {"error": f"File {filename} does not exist"}
  
-@@ -147,6 +210,14 @@ def recalc(filename, timeout=30, force=False):
+@@ -147,6 +229,14 @@ def recalc(filename, timeout=30, force=False):
              return {"error": f"{broken}; {filename} is unchanged"}
          return {"status": "success", "total_errors": 0, "error_summary": {}, "total_formulas": 0}
  
@@ -223,7 +266,7 @@ index 9f1d1b9..e9fbf20 100755
      if not (os.access(abs_path, os.W_OK) and os.access(os.path.dirname(abs_path), os.W_OK)):
          return {
              "error": f"{filename} or its folder is not writable; recalc.py needs to write to both"
-@@ -865,11 +936,12 @@ def _write_values(path, copy_path):
+@@ -865,11 +955,12 @@ def _write_values(path, copy_path):
  
  def main():
      signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
@@ -238,7 +281,7 @@ index 9f1d1b9..e9fbf20 100755
          print("\nRecalculates all formulas in an Excel file using LibreOffice")
          print("LibreOffice works on a copy; only the values it computes are written into the file.")
          print("\nReturns JSON with error details:")
-@@ -894,7 +966,7 @@ def main():
+@@ -894,7 +985,7 @@ def main():
          print(json.dumps(result, indent=2))
          sys.exit(1)
  
