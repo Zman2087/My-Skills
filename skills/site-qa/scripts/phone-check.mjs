@@ -9,7 +9,7 @@
 // and saves a screenshot per step so you can look at every screen.
 //
 //   node phone-check.mjs <base-url> <path>[,<path>...] [--devices se,15,max] [--out <dir>] [--engine webkit|chromium]
-//   e.g. node phone-check.mjs http://localhost:8123 /,/ai-receptionist/,/website-examples/,/ad-examples/
+//   e.g. node phone-check.mjs http://localhost:8123 /,/about/,/contact/
 //
 // Exit 1 on any FAIL. Needs Playwright with WebKit: npm i playwright && npx playwright install webkit.
 import fs from "node:fs";

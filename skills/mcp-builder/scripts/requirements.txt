@@ -1,2 +1,4 @@
 anthropic>=0.39.0
 mcp>=1.1.0
+# house floor: older python-multipart (pulled in by mcp) has known CVEs
+python-multipart>=0.0.31

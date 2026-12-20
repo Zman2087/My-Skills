@@ -1,0 +1,9 @@
+diff --git a/skills/mcp-builder/scripts/requirements.txt b/skills/mcp-builder/scripts/requirements.txt
+index e73e5d1..752298f 100644
+--- a/skills/mcp-builder/scripts/requirements.txt
++++ b/skills/mcp-builder/scripts/requirements.txt
+@@ -1,2 +1,4 @@
+ anthropic>=0.39.0
+ mcp>=1.1.0
++# house floor: older python-multipart (pulled in by mcp) has known CVEs
++python-multipart>=0.0.31
