@@ -18,6 +18,8 @@ Read by every coding agent (Claude Code, Codex, Gemini CLI, Cursor, OpenCode, Co
 | APIs, MCP servers, CLIs, webhooks, OAuth, third-party integrations | `integrations` |
 | Mobile apps (React Native / Expo, Flutter) | `mobile-app` |
 | Product documentation, API / MCP / CLI docs, docs sites, llms.txt | `product-docs` |
+| Showing up on Google and Bing: audits, titles, structured data, local SEO, Search Console | `seo` |
+| Getting found and cited by AI assistants (ChatGPT, Perplexity, Claude, AI Overviews), AI bots in robots.txt | `ai-search` (with `seo`) |
 | Go / Python / Java / TypeScript & JS / SQL & migrations / HTML & CSS | `lang-go` / `lang-python` / `lang-java` / `lang-typescript` / `lang-sql` / `lang-html-css` |
 | Dependency updates, CVEs, runtime upgrades, routine maintenance | `maintain` |
 | Dev containers, toolchains, onboarding a machine | `dev-env` |

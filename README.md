@@ -236,6 +236,12 @@ New pages: `website-build`. Existing pages: `slop-fix`.
 | `nano-banana` | [Nano Banana 3](https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/) images: plates, exploded layers, depth planes, cut-outs (paid; asks first) | this repo |
 | `site-qa` | The done gate for pages: sloplint, slopscan, `clip-check.mjs`, screenshots, reduced motion, Lighthouse | this repo |
 
+### Search and AI visibility
+| Skill | What it does | Source |
+|---|---|---|
+| `seo` | Honest SEO for small and local sites: `seo-crawl.mjs` (robots.txt, sitemaps, titles, descriptions, H1, canonical, noindex, JSON-LD, alt text, thin pages, duplicates), local search, Search Console and Bing, what to measure and realistic timing | this repo |
+| `ai-search` | Getting found and cited by AI assistants: `ai-check.mjs` (robots.txt per AI crawler, search vs training; llms.txt; text readable without JavaScript; the business entity in JSON-LD), liftable facts, consistent entity, mentions elsewhere, and a monthly prompt-test log | this repo |
+
 ## Requirements
 - git, make, Node 20+, Docker (runs the security scanners and Java builds when they aren't installed locally). For the templates: Go, uv (Python), a JDK or Docker (Java), Node. For web work: ffmpeg, cwebp, Playwright + Chromium (`npm i -g playwright && npx playwright install chromium`). `install.sh` reports what's missing.
 - Optional: a Google AI Studio key for `nano-banana` in `~/.config/my-skills/gemini-api-key` (chmod 600) or `GEMINI_API_KEY`. Never commit it.
