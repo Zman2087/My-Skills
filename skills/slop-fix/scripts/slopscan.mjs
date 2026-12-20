@@ -18,7 +18,7 @@ const SKIP = /(^|\/)(node_modules|dist|build|\.git|lab|\.hallmark)(\/|$)/;
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); if (SKIP.test(relative(ROOT, p))) return []; return statSync(p).isDirectory() ? walk(p) : [p]; });
 const files = statSync(target).isDirectory() ? walk(ROOT) : [resolve(target), ...walk(ROOT).filter((f) => /\.(css|js|mjs)$/.test(f))];
 const byExt = (...e) => files.filter((f) => e.includes(extname(f).toLowerCase()));
-const html = byExt(".html", ".htm"), css = byExt(".css"), js = byExt(".js", ".mjs").filter((f) => !/motion(\.min)?\.js$|scrollcraft\.js$|scroll-smooth\.js$/.test(f));
+const html = byExt(".html", ".htm"), css = byExt(".css"), js = byExt(".js", ".mjs").filter((f) => !/motion(\.min)?\.js$|scrollcraft\.js$|scroll-smooth\.js$|(^|\/)vendor\//.test(f));
 const read = (f) => readFileSync(f, "utf8");
 const out = [];
 const hit = (level, rule, file, detail, fix) => out.push({ level, rule, file: relative(ROOT, file) || file, detail, fix });

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Starter for recipe D (two-sided split, a person across a draggable divider, the ledger, one side takes the page).
+     Mechanics only: every word and image below is a placeholder. Copy the folder, then replace the content.
+     Vendor files: copy motion-dev/vendor/motion/motion.js to assets/vendor/anim.js and
+     motion-dev/scroll-smooth.js to assets/vendor/smooth.js (neutral names, licence kept). -->
+<!-- Set before first paint so the pinned layout never shifts; site.js removes it if motion cannot run. -->
+<script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("js-live")</script>
+<title>[Name] | [Side A] and [side B]</title>
+<meta name="description" content="[One plain sentence: who this is, the two sides of what they do.]">
+<link rel="preload" href="assets/img/person-b.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="site.css">
+<script src="assets/vendor/anim.js" defer></script>
+<script src="assets/vendor/smooth.js" defer></script>
+<script src="site.js" defer></script>
+</head>
+<body>
+<main id="main">
+<!-- The split. Layer order: plate B, plate A (clipped), headline, person B, person A (clipped), divider, chrome.
+     Side A shows left of the divider; both A layers are clipped by a counter-translated wrapper (transform only). -->
+<section class="hero" aria-labelledby="hero-h">
+  <div class="stage">
+    <div class="plate" aria-hidden="true"><img src="assets/img/plate-b.webp" alt="" width="1200" height="1600" style="--rate:-110"></div>
+    <div class="clip" aria-hidden="true"><div class="clip-in"><div class="plate"><img src="assets/img/plate-a.webp" alt="" width="1200" height="1600" style="--rate:-50"></div></div></div>
+    <div class="words">
+      <h1 id="hero-h"><span class="h-a">[Side A, one short sentence.]</span> <span class="h-b">[Side B, one short sentence.]</span></h1>
+    </div>
+    <div class="cut"><img src="assets/img/person-b.webp" alt="[The person, smiling. The left half shows them in outfit A, the right half in outfit B.]" width="1100" height="1467" fetchpriority="high"></div>
+    <div class="clip" aria-hidden="true"><div class="clip-in"><div class="cut"><img src="assets/img/person-a.webp" alt="" width="1100" height="1467"></div></div></div>
+    <div class="seam-track">
+      <div class="seam" role="slider" tabindex="0" aria-label="Move the line between [side A] and [side B]" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="Half and half">
+        <span class="seam-line" aria-hidden="true"></span>
+        <span class="seam-grip" aria-hidden="true"></span>
+      </div>
+      <p class="side side-a" aria-hidden="true">[Side A]</p>
+      <p class="side side-b" aria-hidden="true">[Side B]</p>
+    </div>
+    <p class="wordmark">[Name]</p>
+    <div class="foot-copy">
+      <p class="lead">[Who they are, in one sentence.]</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#b">[See the work]</a>
+        <a class="btn btn-secondary" href="mailto:[email]">[Second action]</a>
+      </div>
+    </div>
+    <p class="ai-note">[Which parts are AI-made, in one line.]</p>
+  </div>
+</section>
+
+<!-- The ledger: both columns carry real content, row for row; each row is a pair -->
+<section class="ledger" aria-label="[Side A] and [side B], side by side">
+  <div class="ledger-chrome" aria-hidden="true"><span>[Side A]</span><span>[Side B]</span></div>
+  <div class="row">
+    <article class="cell cell-a"><h2>[A: what they do.]</h2><p>[One or two plain sentences, as the source says it.]</p></article>
+    <article class="cell cell-b"><h2>[B: the answer to it.]</h2><figure class="shot"><img src="assets/img/row-1.webp" alt="[What it shows]" width="1600" height="1000" loading="lazy"><figcaption>[Caption]</figcaption></figure></article>
+  </div>
+  <div class="row">
+    <article class="cell cell-a"><h2>[A: a result.]</h2><p class="fig">[real figure]<span class="unit">[unit]</span></p><p>[Where the figure comes from.]</p></article>
+    <article class="cell cell-b"><h2>[B: its pair.]</h2><p>[One or two plain sentences.]</p></article>
+  </div>
+</section>
+
+<!-- The take-over: side A slides off and side B fills the page -->
+<section class="collapse" id="b" aria-labelledby="b-h">
+  <div class="collapse-stage">
+    <div class="win">
+      <div class="win-head"><h2 id="b-h">[Side B, this is the work.]</h2><p>[One honest note.]</p></div>
+      <ul class="sites">
+        <li><a href="[url]"><img src="assets/img/work-1-desk-1600.webp" alt="[What it shows]" width="1600" height="1000" loading="lazy"><span>[Piece one]</span></a></li>
+        <li><a href="[url]"><img src="assets/img/work-2-desk-1600.webp" alt="[What it shows]" width="1600" height="1000" loading="lazy"><span>[Piece two]</span></a></li>
+        <li><a href="[url]"><img src="assets/img/work-3-desk-1600.webp" alt="[What it shows]" width="1600" height="1000" loading="lazy"><span>[Piece three]</span></a></li>
+      </ul>
+      <div class="close">
+        <p class="close-line">[What to get in touch about.]</p>
+        <div class="actions"><a class="btn btn-primary" href="mailto:[email]">[Primary action]</a></div>
+      </div>
+    </div>
+    <div class="lose" aria-hidden="true">
+      <p class="lose-word">[Side A]</p>
+      <p class="lose-line">[One line that sums up side A.]</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <p class="wordmark">[Name]</p>
+  <p class="credits">[Real: ... AI-made: ...]</p>
+</footer>
+</body>
+</html>

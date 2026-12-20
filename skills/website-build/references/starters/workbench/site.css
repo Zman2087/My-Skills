@@ -1,0 +1,156 @@
+/* Recipe C starter: workbench hero + sideways strip. Light gallery look ("Atelier" tokens below, proven on a
+   finished build: copy them when there is no brand to rebrand). Fonts: a light serif display (300/400) and a
+   grotesk body, self-hosted woff2. Transform and opacity only; --p, --sp and --tx are set by site.js. */
+:root {
+  color-scheme: light;
+  --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
+  --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem;
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --dur-short: 220ms;
+  --container: 1440px; --gutter: 64px; --gap-columns: 64px; --section-gap-s: 120px; --section-gap: 144px;
+  --z-sticky-nav: 300; --z-modal: 400;
+  --color-paper: oklch(94.5% 0.010 76); --color-paper-2: oklch(91.8% 0.013 74); --color-paper-3: oklch(88% 0.015 72);
+  --color-ink: oklch(19% 0.024 52); --color-ink-2: oklch(31% 0.018 54); --color-muted: oklch(47% 0.014 60);
+  --color-rule: oklch(81% 0.011 70); --color-accent: oklch(41% 0.075 248); --color-focus: oklch(50% 0.095 248);
+  --color-card: oklch(97.6% 0.007 82); --color-card-edge: oklch(86% 0.012 72);
+  --card-lit: oklch(98.4% 0.006 84); --card-shade: oklch(96.4% 0.008 78); --lit: oklch(99.6% 0.004 85 / 0.9);
+  --mat: oklch(97.2% 0.007 82); --screen-ink: oklch(12% 0.01 60);
+  --font-display: "[Display serif]", Georgia, serif; --font-body: "[Grotesk]", system-ui, sans-serif;
+  --shadow-card: 0 0 0 1px oklch(30% 0.03 55 / 0.05), 0.5px 1px 1px oklch(30% 0.03 55 / 0.08), 3px 8px 14px -6px oklch(30% 0.03 55 / 0.14), 14px 36px 64px -28px oklch(30% 0.03 55 / 0.3);
+  --shadow-obj: drop-shadow(2px 6px 6px oklch(25% 0.03 55 / 0.35)) drop-shadow(8px 22px 24px oklch(25% 0.03 55 / 0.22));
+  --shadow-lift: drop-shadow(6px 18px 14px oklch(25% 0.03 55 / 0.28)) drop-shadow(20px 50px 50px oklch(25% 0.03 55 / 0.2));
+  --nav-h: 64px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scroll-padding-top: calc(var(--nav-h) + var(--space-lg)); }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink-2); font-family: var(--font-body); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 300; color: var(--color-ink); letter-spacing: -0.018em; line-height: 1.05; text-wrap: balance; }
+h2 { font-size: var(--text-section); max-width: 22ch; }
+h3 { font-weight: 400; font-size: var(--text-title); line-height: 1.2; }
+p { margin: 0; text-wrap: pretty; }
+img { max-width: 100%; height: auto; display: block; }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.container { max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: var(--space-md); top: -96px; background: var(--color-ink); color: var(--color-paper); padding: var(--space-xs) var(--space-md); z-index: var(--z-modal); }
+.skip:focus-visible { top: var(--space-md); }
+.btn { display: inline-flex; align-items: center; min-height: 48px; border: 1px solid var(--color-ink); border-radius: 3px; padding: 0 var(--space-lg); color: var(--color-ink); text-decoration: none; font-weight: 500; white-space: nowrap; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+.btn:hover { background: var(--color-ink); color: var(--color-paper); }
+.link { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-accent); text-underline-offset: 0.2em; }
+.link:hover { text-decoration-thickness: 2px; }
+.label { font-size: var(--text-sm); color: var(--color-muted); line-height: 1.45; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg); margin-top: var(--space-lg); }
+
+/* nav: the index of the collection, sticky */
+.top { position: sticky; top: 0; z-index: var(--z-sticky-nav); background: var(--color-paper); border-bottom: 1px solid var(--color-rule); }
+.top-in { max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); height: var(--nav-h); display: flex; align-items: center; gap: var(--space-xl); }
+.wordmark { font-family: var(--font-display); font-size: var(--text-lg); color: var(--color-ink); text-decoration: none; white-space: nowrap; }
+.index { flex: 1; min-width: 0; }
+.index-rail { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--space-lg); }
+.index-rail a { color: var(--color-ink-2); text-decoration: none; font-size: var(--text-sm); white-space: nowrap; }
+
+/* card stock: the card sits between the planes */
+.card { position: relative; border-radius: 2px; background: linear-gradient(160deg, var(--card-lit), var(--color-card) 55%, var(--card-shade)); box-shadow: var(--shadow-card), inset 1px 1px 0 var(--lit); }
+.card::before { content: ""; position: absolute; inset: var(--space-sm); border: 1px solid var(--color-card-edge); pointer-events: none; }
+
+/* ---------- the bench ---------- */
+.bench-stage { position: relative; height: calc(100svh - var(--nav-h)); min-height: 560px; overflow: clip; }
+.scene { position: absolute; inset: 0; }
+/* the plate bleeds past every edge so its scale never shows an edge (motion-dev rule 10) */
+.plate { position: absolute; inset: calc(-1 * var(--space-xl)); background: var(--color-paper-3) url("assets/img/bench-2400.webp") center / cover no-repeat; transform: scale(calc(1 + var(--p, 0) * 0.08)); }
+/* each prop: its own direction (--dx, --dy, in 3% steps), growth (--ds), turn (--r) and fade (--fade), all scaled by --p */
+.obj { position: absolute; filter: var(--shadow-obj); transform: translate(calc(var(--dx, 0) * var(--p, 0) * 3%), calc(var(--dy, 0) * var(--p, 0) * 3%)) scale(calc(1 + var(--ds, 0.1) * var(--p, 0))) rotate(calc(var(--r, 0deg) * (1 + var(--p, 0)))); opacity: calc(1 - var(--p, 0) * var(--fade, 0.5)); will-change: transform; z-index: 2; }
+/* widths are % of the stage so the generated objects keep their real proportions to each other */
+.scene .o-phone { width: 15%; left: 58%; top: 50%; margin-top: -14.6%; --dx: -6; --dy: 0; --ds: 0.38; --fade: 0; filter: var(--shadow-lift); }
+.o-1 { width: 20%; left: 18%; top: 4%; --dx: -60; --dy: -90; --ds: 0.08; --r: -14deg; }
+.o-2 { width: 7.4%; left: 46%; top: 3%; --dx: 10; --dy: -70; --ds: 0.16; --r: 12deg; }
+.o-3 { width: 16.8%; left: 79%; top: 52%; --dx: 34; --dy: 26; --ds: 0.12; --r: 6deg; }
+.o-4 { width: 17.3%; left: 76%; top: 4%; --dx: 40; --dy: -30; --ds: 0.22; --r: -8deg; }
+.o-5 { width: 13.4%; left: 41%; top: 68%; --dx: -10; --dy: 60; --ds: 0.3; z-index: 4; } /* above the card's corner: occlusion */
+/* the phone: a generated body with a real tall capture scrolling inside the glass */
+.o-phone .phone-body { position: relative; z-index: 1; width: 100%; pointer-events: none; }
+.screen { position: absolute; z-index: 2; left: 6.5%; top: 3.3%; width: 86.6%; height: 93.6%; border-radius: 9% / 4.6%; overflow: hidden; background: var(--screen-ink); }
+.screen-shot { position: absolute; left: 0; top: 0; width: 100%; transform: translateY(calc(var(--sp, 0) * -1px)); will-change: transform; }
+
+.bench-card { position: absolute; z-index: 3; left: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter))); top: 50%; transform: translateY(calc(-50% - var(--p, 0) * 60px)); width: min(500px, 40%); padding: var(--space-2xl) var(--space-xl) var(--space-xl); }
+.bench-card h1 { font-size: clamp(2.5rem, 3.4vw + 0.6rem, 4rem); line-height: 1.04; max-width: 14ch; }
+.bench-card .lead { margin-top: var(--space-md); font-size: var(--text-lead); max-width: 30ch; }
+.bench-card .label { margin-top: var(--space-lg); }
+
+.js-live .bench { height: calc(190svh - var(--nav-h)); }
+.js-live .bench-stage { position: sticky; top: var(--nav-h); }
+
+/* ---------- the collection ---------- */
+.work { padding-top: var(--section-gap); padding-bottom: var(--section-gap-s); }
+.work-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: var(--gap-columns); align-items: end; }
+.work-note { max-width: 36ch; color: var(--color-muted); }
+.work-stage { max-width: var(--container); margin: var(--space-2xl) auto 0; padding-inline: var(--gutter); }
+.track { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3xl); }
+.piece { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--gap-columns); align-items: end; }
+.print { margin: 0; background: var(--mat); padding: var(--space-md); box-shadow: var(--shadow-card); }
+.print img { width: 100%; }
+.wall { border-top: 1px solid var(--color-ink); padding-top: var(--space-md); }
+.wall .place { color: var(--color-muted); font-size: var(--text-sm); margin-top: var(--space-2xs); }
+.wall .what { margin-top: var(--space-sm); max-width: 34ch; }
+.wall .link { display: inline-flex; margin-top: var(--space-md); }
+.handset { display: none; }
+
+@media (min-width: 60rem) {
+  /* pinned stage: the prints pan sideways, the phone holds still beside them */
+  .js-live .work-pin { height: calc(var(--n, 3) * 70svh + 100svh); margin-top: var(--space-xl); }
+  .js-live .work-stage { position: sticky; top: var(--nav-h); height: calc(100svh - var(--nav-h)); margin-top: 0; display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: var(--space-2xl); align-items: center; }
+  .js-live .work-viewport { overflow: clip; min-width: 0; }
+  .js-live .track { display: flex; transform: translateX(calc(var(--tx, 0) * -1px)); will-change: transform; }
+  .js-live .piece { flex: 0 0 min(760px, 100%); grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-lg); }
+  .js-live .piece .print { max-height: 56svh; overflow: hidden; }
+  .js-live .handset { display: block; }
+  .handset .o-phone { position: relative; filter: var(--shadow-lift); }
+  .handset .screen-shot { opacity: 0; transition: opacity var(--dur-short) var(--ease-out); }
+  .handset .screen-shot.is-on { opacity: 1; }
+  .handset .label { margin-top: var(--space-lg); }
+}
+
+/* ---------- about, contact, footer ---------- */
+.about { padding-block: var(--section-gap-s) var(--section-gap); border-top: 1px solid var(--color-rule); }
+.about-in { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--gap-columns); align-items: center; }
+.ruled { width: 100%; border-collapse: collapse; margin-top: var(--space-xl); border-top: 1px solid var(--color-ink); }
+.ruled th, .ruled td { text-align: left; vertical-align: top; padding: var(--space-md) 0; border-bottom: 1px solid var(--color-rule); }
+.ruled th { font-family: var(--font-display); font-weight: 400; color: var(--color-ink); width: 30%; padding-right: var(--space-lg); }
+.contact { padding-block: var(--section-gap-s); background: var(--color-paper-2); }
+.plate-label { max-width: 560px; margin-left: auto; margin-right: 8%; border-top: 1px solid var(--color-ink); padding-top: var(--space-md); }
+.plate-label .place { color: var(--color-muted); margin-top: var(--space-xs); }
+.contact-line { margin-top: var(--space-lg); font-family: var(--font-display); font-size: var(--text-xl); }
+.foot { padding-block: var(--space-2xl); border-top: 1px solid var(--color-rule); }
+.foot-in { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-xl); align-items: baseline; }
+.credits { font-size: var(--text-sm); color: var(--color-muted); max-width: 60ch; }
+
+/* ---------- phone: its own composition, not a scaled desktop ---------- */
+@media (max-width: 60rem) {
+  :root { --nav-h: 104px; --gutter: 16px; --gap-columns: 16px; --section-gap-s: 56px; --section-gap: 72px; }
+  .top-in { height: auto; flex-wrap: wrap; row-gap: var(--space-xs); column-gap: var(--space-md); padding-block: var(--space-sm); }
+  .index { order: 3; flex-basis: 100%; overflow-x: auto; scrollbar-width: none; }
+  .btn-top { margin-left: auto; }
+  /* card first, then the bench under it with fewer, bigger props; not pinned */
+  .bench-stage { height: auto; min-height: 0; display: flex; flex-direction: column; }
+  .bench-card { position: relative; left: auto; top: auto; transform: none; width: auto; order: -1; margin: var(--space-md) var(--gutter) 0; padding: var(--space-xl) var(--space-lg) var(--space-lg); }
+  .bench-card h1 { font-size: clamp(2.125rem, 8vw + 0.25rem, 3rem); }
+  .scene { position: relative; inset: auto; height: 68svh; min-height: 420px; margin-top: calc(-1 * var(--space-lg)); }
+  .scene .o-phone { width: 40%; left: 30%; margin-top: -39%; --dx: 0; --ds: 0.12; }
+  .o-1 { width: 40%; left: -8%; top: 10%; }
+  .o-4 { width: 38%; left: 70%; top: 6%; }
+  .o-5 { width: 26%; left: 2%; top: 72%; z-index: 2; }
+  .o-2, .o-3 { display: none; }
+  .js-live .bench { height: auto; }
+  .js-live .bench-stage { position: relative; top: auto; }
+  .work-head, .piece, .about-in, .foot-in { grid-template-columns: minmax(0, 1fr); }
+  .track { gap: var(--space-2xl); }
+  .print { padding: var(--space-xs); }
+  .plate-label { margin-right: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .obj, .screen-shot, .plate, .track { transform: none !important; transition: none !important; }
+  .bench-card { transform: translateY(-50%) !important; }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 60rem) { .bench-card { transform: none !important; } }

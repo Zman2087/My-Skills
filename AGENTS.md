@@ -23,7 +23,7 @@ Read by every coding agent (Claude Code, Codex, Gemini CLI, Cursor, OpenCode, Co
 | Dev containers, toolchains, onboarding a machine | `dev-env` |
 | Install or choose a local / self-hosted LLM | `local-llm` |
 | AGENTS.md, MCP, hooks, CI review agents, scheduled agents | `agent-workflows` |
-| New marketing site, landing page or demo | `website-build` (scroll-craft led) |
+| New marketing site, landing page or demo (incl. a demo for a real business: their brand, rebranded recipe) | `website-build` (scroll-craft led) |
 | Fixing an existing page that looks generated | `slop-fix` |
 | The standard for marketing pages | `scroll-craft` |
 | Art direction and the anti-"AI-made" floor | `hallmark` |
@@ -40,7 +40,7 @@ Read by every coding agent (Claude Code, Codex, Gemini CLI, Cursor, OpenCode, Co
 ## Content
 - Plain, warm, short sentences. No hype ("revolutionary", "10x", "game-changing", "elevate", "seamless").
 - **Never invent facts:** no fake reviews, logos, stats, benchmarks, addresses or promises. Use visible placeholders like `[phone]` and list them.
-- AI-made images are labelled as illustrations and match the real product.
+- AI-made images are labelled ("Images made with AI") and match the real product. Shipped pages never name the tools or models that made them (`website-build` step 4).
 - Never print, log or commit secrets. Keys live in `~/.config/my-skills/` (chmod 600), env vars or a secret manager.
 
 ## Web defaults (details in the skills)

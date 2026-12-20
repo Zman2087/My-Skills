@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Starter for recipe C (workbench hero, phone on the bench, sideways strip with a phone beside it).
+     Mechanics only: every word and image below is a placeholder. Copy the folder, then replace the content.
+     Vendor files: copy motion-dev/vendor/motion/motion.js to assets/vendor/anim.js and
+     motion-dev/scroll-smooth.js to assets/vendor/smooth.js (neutral names, licence kept). -->
+<!-- Set before first paint so the pinned layout never shifts (motion-dev rule 7); site.js removes it if motion cannot run. -->
+<script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("js-live")</script>
+<title>[Name] | [What they do]</title>
+<meta name="description" content="[One plain sentence: who this is and what they make.]">
+<link rel="preload" href="assets/img/bench-2400.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="site.css">
+<script src="assets/vendor/anim.js" defer></script>
+<script src="assets/vendor/smooth.js" defer></script>
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the work</a>
+
+<header class="top">
+  <div class="top-in">
+    <a class="wordmark" href="#bench">[Name]</a>
+    <nav class="index" aria-label="Sections">
+      <ol class="index-rail">
+        <li><a href="#work">[Work]</a></li>
+        <li><a href="#about">[About]</a></li>
+        <li><a href="#contact">[Contact]</a></li>
+      </ol>
+    </nav>
+    <a class="btn btn-top" href="#contact">[Primary action]</a>
+  </div>
+</header>
+
+<main id="main">
+<!-- The bench: plate, props, the phone, and the card between the planes -->
+<section class="bench" id="bench" aria-labelledby="bench-h">
+  <div class="bench-stage">
+    <div class="scene" aria-hidden="true">
+      <div class="plate"></div>
+      <img class="obj o-1" src="assets/img/obj-1.webp" alt="" width="460" height="80">
+      <img class="obj o-2" src="assets/img/obj-2.webp" alt="" width="170" height="530">
+      <img class="obj o-3" src="assets/img/obj-3.webp" alt="" width="380" height="540">
+      <div class="obj o-phone">
+        <div class="screen"><img class="screen-shot" src="assets/img/work-1-mob.webp" alt="" width="780" height="8000"></div>
+        <img class="phone-body" src="assets/img/obj-phone.webp" alt="" width="338" height="660">
+      </div>
+      <img class="obj o-4" src="assets/img/obj-4.webp" alt="" width="390" height="415">
+      <img class="obj o-5" src="assets/img/obj-5.webp" alt="" width="300" height="305">
+    </div>
+    <div class="card bench-card">
+      <h1 id="bench-h">[One plain line: what they make.]</h1>
+      <p class="lead">[Who they are, in one sentence.]</p>
+      <div class="actions">
+        <a class="btn" href="#work">[See the work]</a>
+        <a class="link" href="#contact">[Second action]</a>
+      </div>
+      <p class="label">[The bench is an AI-made illustration. The site in the phone is real.]</p>
+    </div>
+  </div>
+</section>
+
+<!-- The collection: one label schema for every piece (title, place line, what line, link) -->
+<section class="work" id="work" aria-labelledby="work-h">
+  <div class="container work-head">
+    <h2 id="work-h">[What the collection is.]</h2>
+    <p class="work-note">[One honest note about the pieces.]</p>
+  </div>
+  <div class="work-pin">
+    <div class="work-stage">
+      <div class="work-viewport">
+        <ol class="track">
+          <li class="piece">
+            <figure class="print"><img src="assets/img/work-1-desk-1600.webp" srcset="assets/img/work-1-desk-800.webp 800w, assets/img/work-1-desk-1600.webp 1600w, assets/img/work-1-desk-2400.webp 2400w" sizes="(min-width: 60rem) 760px, 92vw" alt="[What the screenshot shows]" width="1600" height="1000" loading="lazy"></figure>
+            <div class="wall"><h3>[Piece one]</h3><p class="place">[Kind and place]</p><p class="what">[What it does, one line]</p><a class="link" href="[url]">[Open it]</a></div>
+          </li>
+          <li class="piece">
+            <figure class="print"><img src="assets/img/work-2-desk-1600.webp" srcset="assets/img/work-2-desk-800.webp 800w, assets/img/work-2-desk-1600.webp 1600w, assets/img/work-2-desk-2400.webp 2400w" sizes="(min-width: 60rem) 760px, 92vw" alt="[What the screenshot shows]" width="1600" height="1000" loading="lazy"></figure>
+            <div class="wall"><h3>[Piece two]</h3><p class="place">[Kind and place]</p><p class="what">[What it does, one line]</p><a class="link" href="[url]">[Open it]</a></div>
+          </li>
+          <li class="piece">
+            <figure class="print"><img src="assets/img/work-3-desk-1600.webp" srcset="assets/img/work-3-desk-800.webp 800w, assets/img/work-3-desk-1600.webp 1600w, assets/img/work-3-desk-2400.webp 2400w" sizes="(min-width: 60rem) 760px, 92vw" alt="[What the screenshot shows]" width="1600" height="1000" loading="lazy"></figure>
+            <div class="wall"><h3>[Piece three]</h3><p class="place">[Kind and place]</p><p class="what">[What it does, one line]</p><a class="link" href="[url]">[Open it]</a></div>
+          </li>
+        </ol>
+      </div>
+      <!-- One tall mobile capture per piece, same order as the track -->
+      <div class="handset" aria-hidden="true">
+        <div class="o-phone">
+          <div class="screen">
+            <img class="screen-shot is-on" src="assets/img/work-1-mob.webp" alt="" width="780" height="8000" loading="lazy">
+            <img class="screen-shot" src="assets/img/work-2-mob.webp" alt="" width="780" height="8000" loading="lazy">
+            <img class="screen-shot" src="assets/img/work-3-mob.webp" alt="" width="780" height="8000" loading="lazy">
+          </div>
+          <img class="phone-body" src="assets/img/obj-phone.webp" alt="" width="338" height="660" loading="lazy">
+        </div>
+        <p class="label">[Each one on a phone, scrolling with you.]</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="about" id="about" aria-labelledby="about-h">
+  <div class="container about-in">
+    <figure class="print"><img src="assets/img/portrait-900.webp" alt="[Who is in the photo and where]" width="900" height="1200" loading="lazy"></figure>
+    <div>
+      <h2 id="about-h">[About, in one line.]</h2>
+      <table class="ruled">
+        <caption class="visually-hidden">[Work and study]</caption>
+        <tbody>
+          <tr><th scope="row">[Dates]</th><td>[Role, place. One line, as the source says it.]</td></tr>
+          <tr><th scope="row">[Dates]</th><td>[Role, place.]</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact" aria-labelledby="contact-h">
+  <div class="container">
+    <div class="plate-label">
+      <h2 id="contact-h">[Contact]</h2>
+      <p class="place">[What to get in touch about]</p>
+      <p class="contact-line"><a class="link" href="mailto:[email]">[email]</a></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="container foot-in">
+    <p class="wordmark">[Name]</p>
+    <p class="credits">[AI-made: the bench and its objects. Real: the screenshots and the photos.]</p>
+  </div>
+</footer>
+</body>
+</html>
