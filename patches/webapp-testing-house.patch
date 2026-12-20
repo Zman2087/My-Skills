@@ -1,0 +1,15 @@
+diff --git a/skills/webapp-testing/scripts/with_server.py b/skills/webapp-testing/scripts/with_server.py
+index 431f2eb..1e5de5b 100755
+--- a/skills/webapp-testing/scripts/with_server.py
++++ b/skills/webapp-testing/scripts/with_server.py
+@@ -69,8 +69,8 @@ def main():
+             process = subprocess.Popen(
+                 server['cmd'],
+                 shell=True,
+-                stdout=subprocess.PIPE,
+-                stderr=subprocess.PIPE
++                stdout=subprocess.DEVNULL,  # My-Skills patch: unread PIPEs can fill up and hang a chatty server
++                stderr=subprocess.DEVNULL
+             )
+             server_processes.append(process)
+ 

@@ -1,0 +1,120 @@
+diff --git a/skills/skill-creator/eval-viewer/generate_review.py b/skills/skill-creator/eval-viewer/generate_review.py
+index 7fa5978..be4b9c6 100644
+--- a/skills/skill-creator/eval-viewer/generate_review.py
++++ b/skills/skill-creator/eval-viewer/generate_review.py
+@@ -276,7 +276,8 @@ def generate_html(
+     if benchmark:
+         embedded["benchmark"] = benchmark
+ 
+-    data_json = json.dumps(embedded)
++    # My-Skills patch: escape so text in the data cannot close the <script> it sits in
++    data_json = json.dumps(embedded).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+ 
+     return template.replace("/*__EMBEDDED_DATA__*/", f"const EMBEDDED_DATA = {data_json};")
+ 
+@@ -330,6 +331,9 @@ class ReviewHandler(BaseHTTPRequestHandler):
+         super().__init__(*args, **kwargs)
+ 
+     def do_GET(self) -> None:
++        if not self._local_host():
++            self.send_error(403)
++            return
+         if self.path == "/" or self.path == "/index.html":
+             # Regenerate HTML on each request (re-scans workspace for new outputs)
+             runs = find_runs(self.workspace)
+@@ -358,7 +362,23 @@ class ReviewHandler(BaseHTTPRequestHandler):
+         else:
+             self.send_error(404)
+ 
++    def _local_host(self) -> bool:
++        # My-Skills patch: answer only requests addressed to this local server (blocks DNS rebinding)
++        port = self.server.server_address[1]
++        return self.headers.get("Host", "") in {f"localhost:{port}", f"127.0.0.1:{port}"}
++
++    def _from_this_page(self) -> bool:
++        # My-Skills patch: only this viewer may write feedback (blocks other sites)
++        if not self._local_host():
++            return False
++        port = self.server.server_address[1]
++        origin = self.headers.get("Origin")
++        return origin is None or origin.split("://", 1)[-1] in {f"localhost:{port}", f"127.0.0.1:{port}"}
++
+     def do_POST(self) -> None:
++        if not self._from_this_page():
++            self.send_error(403)
++            return
+         if self.path == "/api/feedback":
+             length = int(self.headers.get("Content-Length", 0))
+             body = self.rfile.read(length)
+diff --git a/skills/skill-creator/eval-viewer/viewer.html b/skills/skill-creator/eval-viewer/viewer.html
+index 6d8e963..dca4c36 100644
+--- a/skills/skill-creator/eval-viewer/viewer.html
++++ b/skills/skill-creator/eval-viewer/viewer.html
+@@ -882,7 +882,7 @@
+       const badgeClass = summary.pass_rate >= 0.8 ? "grade-pass" : summary.pass_rate >= 0.5 ? "" : "grade-fail";
+       html += '<div class="grades-summary">';
+       html += '<span class="grade-badge ' + badgeClass + '">' + passRate + '</span>';
+-      html += '<span>' + (summary.passed || 0) + ' passed, ' + (summary.failed || 0) + ' failed of ' + (summary.total || 0) + '</span>';
++      html += '<span>' + Number(summary.passed || 0) + ' passed, ' + Number(summary.failed || 0) + ' failed of ' + Number(summary.total || 0) + '</span>'; // My-Skills patch: numbers only
+       html += '</div>';
+ 
+       // Assertions list
+@@ -1099,7 +1099,8 @@
+     function escapeHtml(text) {
+       const div = document.createElement("div");
+       div.textContent = text;
+-      return div.innerHTML;
++      // My-Skills patch: also escape quotes, so the result is safe inside attributes too
++      return div.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+     }
+ 
+     // ---- View switching ----
+@@ -1129,8 +1130,8 @@
+       html += "<h2 style='font-family: Poppins, sans-serif; margin-bottom: 0.5rem;'>Benchmark Results</h2>";
+       html += "<p style='color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.25rem;'>";
+       if (metadata.skill_name) html += "<strong>" + escapeHtml(metadata.skill_name) + "</strong> &mdash; ";
+-      if (metadata.timestamp) html += metadata.timestamp + " &mdash; ";
+-      if (metadata.evals_run) html += "Evals: " + metadata.evals_run.join(", ") + " &mdash; ";
++      if (metadata.timestamp) html += escapeHtml(String(metadata.timestamp)) + " &mdash; "; // My-Skills patch: escaped
++      if (metadata.evals_run) html += "Evals: " + escapeHtml(metadata.evals_run.join(", ")) + " &mdash; "; // My-Skills patch: escaped
+       html += (metadata.runs_per_configuration || "?") + " runs per configuration";
+       html += "</p>";
+ 
+@@ -1169,7 +1170,7 @@
+       html += "<tr><td><strong>Pass Rate</strong></td>";
+       html += "<td>" + fmtStat(a.pass_rate, true) + "</td>";
+       html += "<td>" + fmtStat(b.pass_rate, true) + "</td>";
+-      html += '<td class="' + deltaClass(delta.pass_rate) + '">' + (delta.pass_rate || "—") + "</td></tr>";
++      html += '<td class="' + deltaClass(delta.pass_rate) + '">' + escapeHtml(String(delta.pass_rate || "—")) + "</td></tr>"; // My-Skills patch: escaped
+ 
+       // Time (only show row if data exists)
+       if (a.time_seconds || b.time_seconds) {
+@@ -1225,8 +1226,8 @@
+               const r = run.result || {};
+               const prClass = r.pass_rate >= 0.8 ? "benchmark-delta-positive" : r.pass_rate < 0.5 ? "benchmark-delta-negative" : "";
+               html += '<tr class="' + rowClass + '">';
+-              html += "<td>" + configLabel + "</td>";
+-              html += "<td>" + run.run_number + "</td>";
++              html += "<td>" + escapeHtml(String(configLabel)) + "</td>"; // My-Skills patch: escaped
++              html += "<td>" + escapeHtml(String(run.run_number)) + "</td>"; // My-Skills patch: escaped
+               html += '<td class="' + prClass + '">' + ((r.pass_rate || 0) * 100).toFixed(0) + "% (" + (r.passed || 0) + "/" + (r.total || 0) + ")</td>";
+               if (hasTime) html += "<td>" + (r.time_seconds != null ? r.time_seconds.toFixed(1) : "—") + "</td>";
+               if (hasErrors) html += "<td>" + (r.errors || 0) + "</td>";
+@@ -1238,7 +1239,7 @@
+             const avgRate = rates.reduce((a, b) => a + b, 0) / rates.length;
+             const avgPrClass = avgRate >= 0.8 ? "benchmark-delta-positive" : avgRate < 0.5 ? "benchmark-delta-negative" : "";
+             html += '<tr class="benchmark-row-avg ' + rowClass + '">';
+-            html += "<td>" + configLabel + "</td>";
++            html += "<td>" + escapeHtml(String(configLabel)) + "</td>"; // My-Skills patch: escaped
+             html += "<td>Avg</td>";
+             html += '<td class="' + avgPrClass + '">' + (avgRate * 100).toFixed(0) + "%</td>";
+             if (hasTime) {
+@@ -1289,7 +1290,7 @@
+                   if (exp) {
+                     const cls = exp.passed ? "benchmark-delta-positive" : "benchmark-delta-negative";
+                     const icon = exp.passed ? "\u2713" : "\u2717";
+-                    html += '<span class="' + cls + '" title="Run ' + run.run_number + ': ' + escapeHtml(exp.evidence || "") + '">' + icon + "</span> ";
++                    html += '<span class="' + cls + '" title="Run ' + escapeHtml(String(run.run_number)).replace(/"/g, "&quot;") + ': ' + escapeHtml(exp.evidence || "") + '">' + icon + "</span> ";
+                   } else {
+                     html += "— ";
+                   }
