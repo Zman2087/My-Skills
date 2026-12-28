@@ -236,6 +236,11 @@ New pages: `website-build`. Existing pages: `slop-fix`.
 | `nano-banana` | [Nano Banana 3](https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/) images: plates, exploded layers, depth planes, cut-outs (paid; asks first) | this repo |
 | `site-qa` | The done gate for pages: sloplint, slopscan, `clip-check.mjs`, screenshots, reduced motion, Lighthouse | this repo |
 
+### Video
+| Skill | What it does | Source |
+|---|---|---|
+| `explainer-video` | Turns a topic or script into a narrated 1080p explainer, wide or vertical, drawn in code (133 templates), plus thumbnails. The first run downloads the engine (about 200 MB) at one reviewed commit. Needs Node 20+, Python 3, ffmpeg and Chrome. The free voice is an online service: see the house notes in the skill before using it for private or paid work | [doorlessai/explainer-video](https://github.com/doorlessai/explainer-video) (MIT) |
+
 ### Search and AI visibility
 | Skill | What it does | Source |
 |---|---|---|
@@ -250,9 +255,9 @@ New pages: `website-build`. Existing pages: `slop-fix`.
 ## Keeping it current
 - **Edit a skill:** change it here and commit. Every linked agent sees it immediately.
 - **Made a skill somewhere else?** `scripts/capture.sh` pulls real (non-linked) skill folders from `~/.claude/skills` and `~/.agents/skills` into the repo and re-links them. Check the diff before committing: anything private belongs in an extras folder.
-- **Upstream updates** (hallmark, scroll-craft, security-audit and the Anthropic skills): `scripts/update-upstream.sh` shows changes, `--apply` pulls them and re-applies the house overrides in `patches/` (`scripts/apply-house.sh`): `<skill>-house.md` text for SKILL.md and `<skill>-house.patch` code fixes (security hardening for the Anthropic skills). Pins live in `upstream.tsv`. Change house rules for an upstream skill in `patches/<skill>-house.md`, never in its SKILL.md.
+- **Upstream updates** (hallmark, scroll-craft, security-audit, explainer-video and the Anthropic skills): `scripts/update-upstream.sh` shows changes, `--apply` pulls them and re-applies the house overrides in `patches/` (`scripts/apply-house.sh`): `<skill>-house.md` text for SKILL.md and `<skill>-house.patch` code fixes (security hardening for the Anthropic skills). Pins live in `upstream.tsv`. Change house rules for an upstream skill in `patches/<skill>-house.md`, never in its SKILL.md. `explainer-video` also pins the engine it downloads, in `patches/explainer-video-house.patch`: read the upstream changes, then move that pin by hand.
 - **Before committing:** `node scripts/validate.mjs` checks frontmatter and scans for secrets.
 - **Examples:** `scripts/demo-capture.mjs <site> <out> --video --webp` records screenshots, a scroll video and a full-width README preview (animated WebP, 15 fps; needs `img2webp` from libwebp) the same way every time.
 
 ## Licence
-MIT for this repo's own files (`LICENSE`). Vendored skills keep their own licences: `skills/hallmark/LICENSE`, `skills/scroll-craft/LICENSE`, `skills/security-audit/LICENSE`, `skills/motion-dev/vendor/motion/LICENSE.md` (all MIT); `docx`, `pdf`, `pptx`, `xlsx`, `webapp-testing`, `mcp-builder` and `skill-creator` are Anthropic's, under Apache-2.0 (`skills/<name>/LICENSE.txt`), with small security fixes kept in `patches/*-house.patch`. Example photos are credited in each example's `CREDITS.md`.
+MIT for this repo's own files (`LICENSE`). Vendored skills keep their own licences: `skills/hallmark/LICENSE`, `skills/scroll-craft/LICENSE`, `skills/security-audit/LICENSE`, `skills/explainer-video/LICENSE`, `skills/motion-dev/vendor/motion/LICENSE.md` (all MIT); `docx`, `pdf`, `pptx`, `xlsx`, `webapp-testing`, `mcp-builder` and `skill-creator` are Anthropic's, under Apache-2.0 (`skills/<name>/LICENSE.txt`), with small security fixes kept in `patches/*-house.patch`. Example photos are credited in each example's `CREDITS.md`.

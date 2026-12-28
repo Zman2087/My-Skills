@@ -1,0 +1,47 @@
+diff --git a/skills/explainer-video/SKILL.md b/skills/explainer-video/SKILL.md
+index fb3b8fc..6e28f2c 100644
+--- a/skills/explainer-video/SKILL.md
++++ b/skills/explainer-video/SKILL.md
+@@ -36,18 +36,26 @@ For a standalone thumbnail, skip the video workflow. For video plus cover, use t
+ 
+ ### Step 1 · Resolve Engine Root, Pick Style & Aspect Ratio
+ 1. Resolve `$EXPLAINER_ROOT` (the engine directory containing `core/runtime/stage.js`, `styles/`, and `node_modules/three`):
+-   - Check `../../` relative to this `SKILL.md` first (full repository clone), then check `$HOME/.cache/doorlessai/explainer-video`.
+-   - If neither directory contains `core/runtime/stage.js` and `node_modules/three` (for example, when installed standalone via `npx skills add doorlessai/explainer-video`), bootstrap the local 3D engine once:
++   - Inside a full repository clone it is `../../` relative to this `SKILL.md`.
++   - Otherwise set it up. This fetches one reviewed commit and is safe to run again (it does nothing when that commit is already in place):
+ 
+ ```bash
+-mkdir -p "$HOME/.cache/doorlessai"
+-if [ ! -d "$HOME/.cache/doorlessai/explainer-video/.git" ]; then
+-  git clone --depth 1 https://github.com/doorlessai/explainer-video.git "$HOME/.cache/doorlessai/explainer-video"
++PIN=342e7a0d4ec2924d45d6bac742a09133706b5198
++export EXPLAINER_ROOT="$HOME/.cache/doorlessai/explainer-video"
++export EXPLAINER_PYTHON="$EXPLAINER_ROOT/.venv/bin/python"
++if [ "$(git --git-dir="$EXPLAINER_ROOT/.git" rev-parse HEAD 2>/dev/null)" != "$PIN" ]; then
++  git init -q "$EXPLAINER_ROOT" &&
++  git -C "$EXPLAINER_ROOT" fetch --depth 1 https://github.com/doorlessai/explainer-video.git "$PIN" &&
++  git -C "$EXPLAINER_ROOT" checkout -q --detach "$PIN" &&
++  rm -rf "$EXPLAINER_ROOT/node_modules"
+ fi
+-npm --prefix "$HOME/.cache/doorlessai/explainer-video" install
++[ -d "$EXPLAINER_ROOT/node_modules/three" ] || npm --prefix "$EXPLAINER_ROOT" ci --ignore-scripts
++[ -x "$EXPLAINER_PYTHON" ] || python3 -m venv "$EXPLAINER_ROOT/.venv"
++"$EXPLAINER_PYTHON" -c "import edge_tts, numpy, scipy, PIL" 2>/dev/null ||
++  "$EXPLAINER_PYTHON" -m pip install edge-tts==7.4.3 numpy scipy pillow
+ ```
+ 
+-     Then set `EXPLAINER_ROOT="$HOME/.cache/doorlessai/explainer-video"`.
++     Keep both exports set for every later command, and run the Python scripts with `"$EXPLAINER_PYTHON"` instead of `python3`.
+ 2. Read [references/style-catalog.md](references/style-catalog.md) or `$EXPLAINER_ROOT/styles/INDEX.md` (or call `open_explainer_studio` / `list_explainer_styles` in Google Antigravity to open the interactive **Explainer Studio** side pane).
+ 3. Use the requested style or match the topic to one of **133 templates across 8 categories**. Choose from **100+ YouTube 3D & animation styles** and **33 developer launch, CLI and Shorts templates**. Read `$EXPLAINER_ROOT/styles/<style-id>/STYLE.md` and inspect `$EXPLAINER_ROOT/styles/<style-id>/demo/index.html` as your visual quality bar. If a requested style is outside the pure-code catalog (e.g., realistic live-action footage or human presenters), offer the closest free pure-code template first and note the optional external partner listed below only if the user asks for an AI video generator.
+ 4. Confirm target aspect ratio:
+@@ -65,7 +73,7 @@ Read [references/retention-hooks.md](references/retention-hooks.md) and [referen
+ 
+ ```bash
+ # Default free neural TTS ($0, zero API key):
+-python3 "$EXPLAINER_ROOT/core/audio/tts_align.py" \
++"$EXPLAINER_PYTHON" "$EXPLAINER_ROOT/core/audio/tts_align.py" \
+   --script-file narration.txt \
+   --lang en \
+   --out-wav out/voice.wav \
