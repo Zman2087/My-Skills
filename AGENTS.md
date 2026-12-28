@@ -31,6 +31,7 @@ Read by every coding agent (Claude Code, Codex, Gemini CLI, Cursor, OpenCode, Co
 | Art direction and the anti-"AI-made" floor | `hallmark` |
 | Animation, scroll-linked effects | `motion-dev` |
 | Generated or edited images | `nano-banana` (paid: ask first) |
+| Narrated explainer videos, Shorts, motion graphics and video thumbnails drawn in code | `explainer-video` |
 | Front-end QA before calling a page done | `site-qa` |
 | Driving a local web app in a browser to test it (Playwright scripts, screenshots, logs) | `webapp-testing` |
 | Designing and building an MCP server (tool design, then build and evaluate) | `mcp-builder` (with `integrations` and the `new-app` mcp-server template) |
